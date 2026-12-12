@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "pnpm districts && pnpm validate && tsc --noEmit && vite build && pnpm export:wiki && pnpm export:pages",
+    "build": "pnpm districts && pnpm validate && tsc --noEmit && vite build && pnpm export:wiki && pnpm export:pages && pnpm export:mobile",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -22,7 +22,9 @@
     "test:e2e": "playwright test",
     "pins": "node scripts/make-pins.ts",
     "sync:wiki": "node scripts/sync-wiki.ts",
-    "export:pages": "node scripts/export-pages.ts"
+    "export:pages": "node scripts/export-pages.ts",
+    "export:mobile": "node scripts/export-mobile.ts",
+    "pmtiles": "node scripts/build-pmtiles.ts"
   },
   "dependencies": {
     "@solidjs/web": "2.0.5",

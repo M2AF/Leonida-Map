@@ -52,21 +52,22 @@ nothing is sent to a server.
 Every file in [`public/`](public) is published at the same path on the site, so the URL for any file is the site
 address plus its path:
 
-| What               | URL                                                                            |
-| ------------------ | ------------------------------------------------------------------------------ |
-| Locations          | `https://fbritoferreira.github.io/gta6/data/locations.json`                    |
-| Places             | `https://fbritoferreira.github.io/gta6/data/places.json`                       |
-| Categories         | `https://fbritoferreira.github.io/gta6/data/categories.json`                   |
-| District outlines  | `https://fbritoferreira.github.io/gta6/data/districts.json`                    |
-| Land (coastline)   | `https://fbritoferreira.github.io/gta6/data/land.json`                         |
-| Surface            | `https://fbritoferreira.github.io/gta6/data/surface.json`                      |
-| Roads              | `https://fbritoferreira.github.io/gta6/data/roads.json`                        |
-| Railways           | `https://fbritoferreira.github.io/gta6/data/rails.json`                        |
-| Route shields      | `https://fbritoferreira.github.io/gta6/data/routes.json`                       |
-| Base map tiles     | `https://fbritoferreira.github.io/gta6/tiles/{night,day}/{z}/{z},{y},{x}.webp` |
-| Pins               | `https://fbritoferreira.github.io/gta6/icons/pins/{type}.webp`                 |
-| Screenshots        | `https://fbritoferreira.github.io/gta6/screenshots/{id}.webp`                  |
-| Everything, listed | `https://fbritoferreira.github.io/gta6/assets.json`                            |
+| What               | URL                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Locations          | `https://fbritoferreira.github.io/gta6/data/locations.json`                                   |
+| Places             | `https://fbritoferreira.github.io/gta6/data/places.json`                                      |
+| Categories         | `https://fbritoferreira.github.io/gta6/data/categories.json`                                  |
+| District outlines  | `https://fbritoferreira.github.io/gta6/data/districts.json`                                   |
+| Land (coastline)   | `https://fbritoferreira.github.io/gta6/data/land.json`                                        |
+| Surface            | `https://fbritoferreira.github.io/gta6/data/surface.json`                                     |
+| Roads              | `https://fbritoferreira.github.io/gta6/data/roads.json`                                       |
+| Railways           | `https://fbritoferreira.github.io/gta6/data/rails.json`                                       |
+| Route shields      | `https://fbritoferreira.github.io/gta6/data/routes.json`                                      |
+| Base map tiles     | `https://fbritoferreira.github.io/gta6/tiles/{night,day}/{z}/{z},{y},{x}.webp`                |
+| Pins               | `https://fbritoferreira.github.io/gta6/icons/pins/{type}.webp`                                |
+| Screenshots        | `https://fbritoferreira.github.io/gta6/screenshots/{id}.webp`                                 |
+| Everything, listed | `https://fbritoferreira.github.io/gta6/assets.json`                                           |
+| Mobile apps        | `https://fbritoferreira.github.io/gta6/mobile/version.json` (see [Mobile apps](#mobile-apps)) |
 
 GitHub Pages sends `Access-Control-Allow-Origin: *`, so you can `fetch` these from any site. With Leaflet:
 
@@ -80,6 +81,15 @@ for (const l of locations) L.marker([-l.y, l.x]).bindPopup(l.name).addTo(map);
 ```
 
 Credit "Open GTA 6 Map" with a link to this repository; see [License](#license).
+
+### Mobile apps
+
+For an app, `mobile/` has ready-made MapLibre styles (`mobile/style-night.json`, `mobile/style-day.json`), every
+location as longitude/latitude GeoJSON (all at once or one file per category), the pins as sprites, and a
+`version.json` with a hash per file so an app downloads only what changed. The base maps are also published as one
+PMTiles file each on the [`tiles` release](https://github.com/fbritoferreira/gta6/releases/tag/tiles), for MapLibre
+Native to read over the network or offline. [docs/mobile.md](docs/mobile.md) shows how to use them on Android, iOS,
+React Native and Flutter.
 
 ### Maps for gta.wiki
 
@@ -236,8 +246,9 @@ src/               the map app (Solid 2 + MapLibre GL JS)
   url.ts           reading and writing the query string
   data.ts          loading the data and picking each location's pin
   components/      the panel UI, one small component per file
-scripts/           build-districts.ts, validate-data.ts (run by pnpm build)
-.github/workflows/ Pages deploy with PR previews, and the CLA check
+scripts/           build-districts.ts, validate-data.ts, export-mobile.ts (run by pnpm build); build-pmtiles.ts
+docs/mobile.md     using the map in a mobile app
+.github/workflows/ Pages deploy with PR previews, the CLA check, and the PMTiles release (tiles.yml)
 ```
 
 ## Contribute
