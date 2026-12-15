@@ -31,10 +31,16 @@ is (`scripts/export-hubs.ts`). They link every location page, so none is reachab
 
 Locations also have their own pages for search engines, at `https://fbritoferreira.github.io/gta6/l/<id>/` (for example
 [`/l/hidden-package-001/`](https://fbritoferreira.github.io/gta6/l/hidden-package-001/)), listed in
-[`sitemap.xml`](https://fbritoferreira.github.io/gta6/sitemap.xml). A missing `/l/<id>/` page forwards to the map at that id; any other
+[`sitemap.xml`](https://fbritoferreira.github.io/gta6/sitemap.xml) (an index of one sitemap per language). A missing `/l/<id>/` page forwards to the map at that id; any other
 missing page shows a short "not on the map" page (`404.html`). `scripts/export-pages.ts` writes them during the
 build: plain HTML with the name, district, screenshot, real-life counterpart, nearby locations and an "Open on the
 map" link. Only locations with a description or screenshot, and places with a real-world address, get a page.
+
+Every location and list page also exists in each of the map's other languages, under a prefix: `/pt-pt/`, `/pt-br/`,
+`/ru/`, `/fr/`, `/de/`, `/es/`, `/pl/` and `/ar/` (for example
+[`/pt-pt/c/meteorites/`](https://fbritoferreira.github.io/gta6/pt-pt/c/meteorites/)). English stays at the root, paths
+keep their English slugs, each page links its other languages (and tells search engines with `hreflang`), and "Open
+on the map" opens the map in the page's language. Arabic pages read right to left.
 
 The map keeps working with no signal. After one visit, `public/sw.js` (a service worker) answers from the browser's
 cache when the network doesn't: the page and data are fetched fresh when online, and tiles, pins and screenshots are
@@ -285,7 +291,9 @@ Corrections and new locations are welcome as pull requests.
   checks every commit has a real author (not a placeholder such as a `.local` email). `main` is protected: the
   `deploy` and `cla` checks must pass before anything merges, admins included, so auto-merge waits for a green build.
 - Each pull request gets a temporary preview on GitHub Pages under `pr-preview/pr-<number>/`. The link is posted on the
-  PR and the preview is deleted when the PR closes. Merges to `main` deploy to the live site.
+  PR and the preview is deleted when the PR closes. Merges to `main` deploy to the live site. A preview leaves out the
+  tiles, screenshots, location pages and mobile files and reads the live site's tiles and screenshots instead: the live
+  site is about 800 MB and GitHub Pages stops deploying past 1 GB, previews included.
 - Translations of the interface and the map data: see [docs/i18n.md](docs/i18n.md).
 
 ## License

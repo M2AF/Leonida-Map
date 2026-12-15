@@ -89,4 +89,48 @@ export const ptBR: Dict = {
   showOnly: "Mostrar só {name}",
   openFullMap: "Abrir mapa completo",
   fullScreen: "Tela cheia",
+
+  // Static pages
+  pageLead: "{what} em {district}, Leonida.",
+  pageBasedOn: "Baseado em {place}.",
+  pageWhatWhere: "{what} em {district}",
+  pageShotAlt: "Onde encontrar {name}",
+  pageOpenOnMap: "Abrir no mapa",
+  pageCategory: "Categoria",
+  pageDistrict: "Bairro",
+  pageArea: "Região",
+  pageRealLife: "Equivalente real",
+  pageCoords: "Coordenadas no jogo",
+  pageNearby: "Por perto",
+  pageFooter:
+    "Dados do mapa feitos por fãs, CC BY 4.0. Sem relação com a Rockstar Games nem com a Take-Two Interactive.",
+  placeSafehouse: "Esconderijo",
+  placeShop: "Loja",
+  placeFood: "Comida e bebida",
+  placeHotel: "Hotel",
+  placeTransport: "Transporte",
+  placeCivic: "Prédio público",
+  placeLeisure: "Lazer",
+  placeNature: "Ponto natural",
+  placeBuilding: "Prédio",
+  hubCatTitle: "GTA 6, {name}: {n} locais",
+  hubCatDescription:
+    "Onde encontrar {name} em GTA 6: {n} locais por bairro em toda a Leonida, cada um com seu ponto no mapa interativo.",
+  hubCatH1: "GTA 6: {name}",
+  hubCatIntro:
+    "No mapa de Leonida há {n} locais de {name}, por bairro. Abra um para ver onde fica ou mostre todos no mapa.",
+  hubCatShow: "Mostrar os {n} locais no mapa",
+  hubElsewhere: "Em outras partes de Leonida",
+  hubDistrictTitle: "{district} em GTA 6: {n} locais",
+  hubDistrictDescription:
+    "Tudo o que tem em {district} no mapa de GTA 6: {n} colecionáveis, atividades e lugares, por categoria, cada um com seu ponto no mapa interativo de Leonida.",
+  hubDistrictH1: "{district}, GTA 6",
+  hubDistrictIntro: "Os {n} locais de {district} no mapa de Leonida, por categoria.",
+  hubDistrictShow: "Mostrar {district} no mapa",
+  hubBrowseTitle: "Explore o mapa de GTA 6 por categoria e bairro",
+  hubBrowseDescription:
+    "Todos os colecionáveis, atividades e lugares do mapa de Leonida de GTA 6, por categoria e por bairro: {n} locais no total.",
+  hubBrowseH1: "Explore o mapa de GTA 6",
+  hubBrowseIntro: "Os {n} locais do mapa de Leonida, por categoria e por bairro.",
+  hubFooter: "Projeto de fãs, sem relação com a Rockstar Games. Dados {link}, CC BY 4.0.",
 };

@@ -67,6 +67,9 @@ const mirror = (p: ControlPosition) =>
 const esc = (s: string | null | undefined) =>
   (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const BASE = location.origin + location.pathname;
+// A pull request's preview (/pr-preview/pr-N/) leaves out the tiles and screenshots to stay small on
+// gh-pages (.github/workflows/pages.yml), and reads the live site's instead.
+const ASSETS = BASE.replace(/pr-preview\/pr-\d+\/.*$/, "");
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -480,7 +483,7 @@ export async function createMap(o: MapOptions) {
     attributionControl: false, // added below, on the side away from the panel
     transformRequest: (url) => {
       const m = /\/gtatile\/(\w+)\/(\d+)\/(\d+)\/(\d+)$/.exec(url);
-      return m ? { url: new URL(tilePath(m[1], +m[2], +m[3], +m[4]), BASE).href } : undefined;
+      return m ? { url: new URL(tilePath(m[1], +m[2], +m[3], +m[4]), ASSETS).href } : undefined;
     },
     transformCameraUpdate: ({ center, zoom }) => ({ center: clampCenter(center, zoom) }),
   });
@@ -590,7 +593,7 @@ export async function createMap(o: MapOptions) {
     const el = document.createElement("div");
     el.className = "pop";
     el.innerHTML = `
-      ${it.screenshot ? `<a class="pop-shot" href="${esc(it.screenshot)}" target="_blank" rel="noopener"><img src="${esc(it.screenshot)}" alt="${esc(t("screenshotOf", { name: it.name }))}" loading="lazy"></a>` : ""}
+      ${it.screenshot ? `<a class="pop-shot" href="${esc(new URL(it.screenshot, ASSETS).href)}" target="_blank" rel="noopener"><img src="${esc(new URL(it.screenshot, ASSETS).href)}" alt="${esc(t("screenshotOf", { name: it.name }))}" loading="lazy"></a>` : ""}
       <div class="pop-body">
         <div class="pop-kind"><img src="${itemIcon(it)}" alt=""><bdi>${esc(it.l10n?.type ?? (it.type || c.name))}</bdi></div>
         <h3><bdi>${esc(it.label)}</bdi></h3>

@@ -155,7 +155,9 @@ test("keyboard users can reach on-screen locations through the In view list", as
 });
 
 test("each location has a static page for search engines, listed in the sitemap", async ({ page, request }) => {
-  const sitemap = await (await request.get("./sitemap.xml")).text();
+  // sitemap.xml is an index of one sitemap per language.
+  expect(await (await request.get("./sitemap.xml")).text()).toContain("/sitemap-pt-pt.xml</loc>");
+  const sitemap = await (await request.get("./sitemap-en.xml")).text();
   expect(sitemap).toContain("/l/hidden-package-001/</loc>");
   expect(await (await request.get("./robots.txt")).text()).toContain("Sitemap: ");
 

@@ -108,3 +108,27 @@ test("an embed's ?lang= doesn't change the language the full map opens in", asyn
   await mapReady(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
+
+test("location and list pages exist in every language, under its prefix", async ({ page }) => {
+  await page.goto("./pt-pt/l/yellow-loot-box-9115/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt");
+  await expect(page.locator("h1")).toHaveText("Caixa de saque amarela (telhado da bomba de gasolina)");
+  await expect(page.locator(".orig")).toHaveText("Yellow Loot Box (gas station roof)");
+  await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute(
+    "href",
+    /\/ar\/l\/yellow-loot-box-9115\/$/,
+  );
+  // "Open on the map" opens the map in the page's language.
+  await page.getByRole("link", { name: "Abrir no mapa" }).click();
+  await mapReady(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt");
+  await expect(popup(page).locator("h3")).toHaveText("Caixa de saque amarela (telhado da bomba de gasolina)");
+
+  await page.goto("./ar/c/collectible-cards/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("h1")).toContainText("GTA 6");
+  // The language links lead to the same page in English.
+  await page.locator(".langs").getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/c\/collectible-cards\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});

@@ -1,14 +1,18 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
   buildNotFound,
   buildPage,
   buildRedirect,
   buildSitemap,
+  buildSitemapIndex,
   hasPage,
   metaDescription,
   what,
   type Entry,
 } from "./export-pages.ts";
+import { pageLang } from "./page-lang.ts";
+import { sourceHash, type L10n } from "../src/l10n.ts";
 
 const card: Entry = {
   id: "hidden-package-001",
@@ -63,7 +67,7 @@ describe("buildPage", () => {
 
   it("links to the map and to nearby pages with relative URLs, so previews work too", () => {
     expect(html).toContain('href="../../?id=hidden-package-001"');
-    expect(html).toContain('<a href="../fence-014/">Kenton</a>');
+    expect(html).toContain('<a href="../fence-014/"><bdi>Kenton</bdi></a>');
   });
 
   it("escapes text from the data", () => {
@@ -95,7 +99,7 @@ describe("labels", () => {
     );
     expect(hotel).toContain("<title>Vice Regal (Hotel), Vice Beach | Open GTA 6 Map</title>");
     expect(hotel).toContain(
-      '<dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Ritz" rel="noopener">Ritz</a></dd>',
+      '<dd><bdi><a href="https://www.google.com/maps/search/?api=1&amp;query=Ritz" rel="noopener">Ritz</a></bdi></dd>',
     );
     expect(what({ id: "L2", kind: "transport", x: 1, y: 1, name: "Pier", service: "Marina" }, "Transport")).toBe(
       "Marina",
@@ -110,7 +114,9 @@ describe("labels", () => {
       [{ id: "under-the-bridge-001", kind: "bridge", x: 1, y: 1, name: "Bridge", type: "Under the bridge" }],
       site,
     );
-    expect(html).toContain('<a href="../under-the-bridge-001/">Bridge</a> <span class="muted">Under the bridge</span>');
+    expect(html).toContain(
+      '<a href="../under-the-bridge-001/"><bdi>Bridge</bdi></a> <span class="muted">Under the bridge</span>',
+    );
   });
 });
 
@@ -130,7 +136,62 @@ describe("buildNotFound", () => {
     expect(html).toContain('content="noindex"');
   });
 
-  it("sends a missing /l/<id>/ page to the map at that id", () => {
-    expect(html).toContain(`location.replace("${site}/?id=" + id[1])`);
+  it("sends a missing /l/<id>/ page to the map at that id, in the page's language", () => {
+    const go = (path: string) => {
+      let to = "";
+      runInNewContext(/<script>([\s\S]*?)<\/script>/.exec(html)![1], {
+        location: { pathname: path, replace: (u: string) => (to = u) },
+      });
+      return to;
+    };
+    expect(go("/gta6/l/meteorite-001/")).toBe(`${site}/?id=meteorite-001`);
+    expect(go("/gta6/pt-br/l/meteorite-001/")).toBe(`${site}/?lang=pt-BR&id=meteorite-001`);
+    expect(go("/gta6/ar/l/meteorite-001")).toBe(`${site}/?lang=ar&id=meteorite-001`);
+    expect(go("/gta6/c/nothing/")).toBe("");
+  });
+});
+
+describe("pages in other languages", () => {
+  const l10n: L10n = {
+    kinds: { card: "Cartões colecionáveis" },
+    types: { "Los Santos Panic card": "Cartão Los Santos Panic" },
+    names: { "Los Santos Panic card: Marquise Bernard": "Cartão Los Santos Panic: Marquise Bernard" },
+    items: { "hidden-package-001": { d: "Num barril na <loja> do Kenton", h: sourceHash(card.description!) } },
+  };
+  const pt = pageLang("pt", l10n);
+  const html = buildPage(card, kind, "Key Lento", [], site, undefined, undefined, pt);
+
+  it("lives under the language's prefix, with links one level further up", () => {
+    expect(html).toContain('<html lang="pt" dir="ltr">');
+    expect(html).toContain(`<link rel="canonical" href="${site}/pt-pt/l/hidden-package-001/">`);
+    expect(html).toContain('href="../../../?lang=pt&id=hidden-package-001"');
+    expect(html).toContain('<img src="../../../screenshots/hidden-package-001.webp"');
+  });
+
+  it("shows the translated name with the original under it, and the translated description", () => {
+    expect(html).toContain("<h1><bdi>Cartão Los Santos Panic: Marquise Bernard</bdi></h1>");
+    expect(html).toContain('<p class="orig" lang="en" dir="ltr">Los Santos Panic card: Marquise Bernard</p>');
+    expect(html).toContain("Num barril na &lt;loja&gt; do Kenton");
+    expect(html).toContain("<dt>Categoria</dt><dd><bdi>Cartões colecionáveis</bdi></dd>");
+  });
+
+  it("points search engines and readers at every language", () => {
+    expect(html).toContain(`<link rel="alternate" hreflang="pt-PT" href="${site}/pt-pt/l/hidden-package-001/">`);
+    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/l/hidden-package-001/">`);
+    expect(html).toContain('<a href="../../../ar/l/hidden-package-001/" hreflang="ar" lang="ar">العربية</a>');
+  });
+
+  it("reads right to left in Arabic", () => {
+    expect(buildPage(card, kind, "Key Lento", [], site, undefined, undefined, pageLang("ar"))).toContain(
+      '<html lang="ar" dir="rtl">',
+    );
+  });
+
+  it("gets one sitemap per language, under an index", () => {
+    expect(buildSitemap(["a-1"], site, ["c/x/"], "pl/")).toContain(`<loc>${site}/pl/l/a-1/</loc>`);
+    expect(buildSitemap(["a-1"], site, [], "pl/")).not.toContain(`<loc>${site}/</loc>`);
+    expect(buildSitemapIndex(["sitemap-en.xml", "sitemap-pl.xml"], site)).toContain(
+      `<sitemap><loc>${site}/sitemap-pl.xml</loc></sitemap>`,
+    );
   });
 });

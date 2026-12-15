@@ -87,4 +87,48 @@ export const fr: Dict = {
   showOnly: "Afficher seulement {name}",
   openFullMap: "Ouvrir la carte complète",
   fullScreen: "Plein écran",
+
+  // Static pages
+  pageLead: "{what} à {district}, Leonida.",
+  pageBasedOn: "Inspiré de {place}.",
+  pageWhatWhere: "{what} à {district}",
+  pageShotAlt: "Où trouver {name}",
+  pageOpenOnMap: "Ouvrir sur la carte",
+  pageCategory: "Catégorie",
+  pageDistrict: "Quartier",
+  pageArea: "Zone",
+  pageRealLife: "Équivalent réel",
+  pageCoords: "Coordonnées dans le jeu",
+  pageNearby: "À proximité",
+  pageFooter:
+    "Données de carte réalisées par des fans, CC BY 4.0. Sans lien avec Rockstar Games ni Take-Two Interactive.",
+  placeSafehouse: "Planque",
+  placeShop: "Boutique",
+  placeFood: "Restauration",
+  placeHotel: "Hôtel",
+  placeTransport: "Transport",
+  placeCivic: "Bâtiment public",
+  placeLeisure: "Loisirs",
+  placeNature: "Site naturel",
+  placeBuilding: "Bâtiment",
+  hubCatTitle: "GTA 6, {name} : les {n} emplacements",
+  hubCatDescription:
+    "Où trouver les {n} {name} de GTA 6, classés par quartier dans tout Leonida, chacun à sa place sur la carte interactive.",
+  hubCatH1: "GTA 6 : {name}",
+  hubCatIntro:
+    "Les {n} {name} sur la carte de Leonida, par quartier. Ouvrez un emplacement pour voir où il se trouve, ou affichez tout sur la carte.",
+  hubCatShow: "Afficher les {n} sur la carte",
+  hubElsewhere: "Ailleurs à Leonida",
+  hubDistrictTitle: "{district} dans GTA 6 : {n} emplacements",
+  hubDistrictDescription:
+    "Tout {district} sur la carte de GTA 6 : {n} objets à collectionner, activités et lieux, par catégorie, chacun à sa place sur la carte interactive de Leonida.",
+  hubDistrictH1: "{district}, GTA 6",
+  hubDistrictIntro: "Les {n} emplacements de {district} sur la carte de Leonida, par catégorie.",
+  hubDistrictShow: "Afficher {district} sur la carte",
+  hubBrowseTitle: "Parcourir la carte de GTA 6 par catégorie et par quartier",
+  hubBrowseDescription:
+    "Chaque objet à collectionner, activité et lieu de la carte de Leonida dans GTA 6, par catégorie et par quartier : {n} emplacements en tout.",
+  hubBrowseH1: "Parcourir la carte de GTA 6",
+  hubBrowseIntro: "Les {n} emplacements de la carte de Leonida, par catégorie et par quartier.",
+  hubFooter: "Projet de fans, sans lien avec Rockstar Games. Données {link}, CC BY 4.0.",
 };

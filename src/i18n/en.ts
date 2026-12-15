@@ -93,6 +93,49 @@ export const en = {
   showOnly: "Show only {name}",
   openFullMap: "Open full map",
   fullScreen: "Full screen",
+
+  // Static pages (scripts/export-pages.ts and export-hubs.ts): location, category, district and browse pages
+  pageLead: "{what} in {district}, Leonida.",
+  pageBasedOn: "Based on {place}.",
+  pageWhatWhere: "{what} in {district}",
+  pageShotAlt: "Where to find {name}",
+  pageOpenOnMap: "Open on the map",
+  pageCategory: "Category",
+  pageDistrict: "District",
+  pageArea: "Area",
+  pageRealLife: "Real-life counterpart",
+  pageCoords: "Game coordinates",
+  pageNearby: "Nearby",
+  pageFooter: "Fan-made map data, CC BY 4.0. Not affiliated with Rockstar Games or Take-Two Interactive.",
+  placeSafehouse: "Safehouse",
+  placeShop: "Shop",
+  placeFood: "Food and drink",
+  placeHotel: "Hotel",
+  placeTransport: "Transport",
+  placeCivic: "Public building",
+  placeLeisure: "Leisure",
+  placeNature: "Natural feature",
+  placeBuilding: "Building",
+  hubCatTitle: "GTA 6 {name}: all {n} locations",
+  hubCatDescription:
+    "Where to find all {n} {name} in GTA 6, listed by district across Leonida, each with its spot on the interactive map.",
+  hubCatH1: "GTA 6 {name}",
+  hubCatIntro:
+    "All {n} {name} on the map of Leonida, by district. Open one to see where it is, or show them all on the map.",
+  hubCatShow: "Show all {n} on the map",
+  hubElsewhere: "Elsewhere in Leonida",
+  hubDistrictTitle: "{district} in GTA 6: {n} locations",
+  hubDistrictDescription:
+    "Everything in {district} on the GTA 6 map: {n} collectibles, activities and places, by category, each with its spot on the interactive map of Leonida.",
+  hubDistrictH1: "{district}, GTA 6",
+  hubDistrictIntro: "The {n} locations in {district} on the map of Leonida, by category.",
+  hubDistrictShow: "Show {district} on the map",
+  hubBrowseTitle: "Browse the GTA 6 map by category and district",
+  hubBrowseDescription:
+    "Every collectible, activity and place on the GTA 6 map of Leonida, listed by category and by district: {n} locations in all.",
+  hubBrowseH1: "Browse the GTA 6 map",
+  hubBrowseIntro: "All {n} locations on the map of Leonida, by category and by district.",
+  hubFooter: "Fan-made, not affiliated with Rockstar Games. Data {link}, CC BY 4.0.",
 } as const;
 
 export type Key = keyof typeof en;
