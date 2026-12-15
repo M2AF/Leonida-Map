@@ -78,7 +78,9 @@ export const hasPage = (it: Entry) => !!(it.description || it.screenshot || it.r
 
 /** The search snippet: what and where, then the description, cut at a word near 155 characters. */
 export function metaDescription(it: Entry, category: string, district: string, loc = ENGLISH) {
-  const lead = loc.t("pageLead", { what: (it.type && typeName(loc, it.type)) || category, district });
+  const what = (it.type && typeName(loc, it.type)) || category;
+  // Outside every district the "district" is the state itself: "in Leonida", not "in Leonida, Leonida".
+  const lead = district === "Leonida" ? loc.t("pageLeadState", { what }) : loc.t("pageLead", { what, district });
   const rest =
     localized(loc, it).description ??
     it.description ??
@@ -110,7 +112,7 @@ export function buildPage(
   const category = what(it, kName, loc);
   const { name, description } = localized(loc, it);
   const heading = `${label(name, category)}${nth ? ` #${nth}` : ""}, ${district}`;
-  const title = `${heading} | Open GTA 6 Map`;
+  const title = `${heading} | GTA 6 Map`;
   const image = it.screenshot ? `${siteUrl}/${it.screenshot}` : `${siteUrl}/og.jpg`;
   const { gx, gy } = toGame(it.x, it.y);
   const { text, facts: details } = splitFacts(it.description ?? "");
@@ -185,7 +187,7 @@ export function buildNotFound(siteUrl: string) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Page not found | Open GTA 6 Map</title>
+<title>Page not found | GTA 6 Map</title>
 <style>
 body{margin:0;background:#091321;color:#F5EFE6;font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:560px;margin:0 auto;padding:64px 18px}h1{font-size:28px;margin:0 0 8px}p{color:#8C9BB5}

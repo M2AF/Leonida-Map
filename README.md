@@ -300,7 +300,8 @@ Corrections and new locations are welcome as pull requests.
 - Each pull request gets a temporary preview on GitHub Pages under `pr-preview/pr-<number>/`. The link is posted on the
   PR and the preview is deleted when the PR closes. Merges to `main` deploy to the live site. A preview leaves out the
   tiles, screenshots, location pages and mobile files and reads the live site's tiles and screenshots instead: the live
-  site is about 800 MB and GitHub Pages stops deploying past 1 GB, previews included.
+  site is about 800 MB and GitHub Pages stops deploying past 1 GB, previews included. CI warns when the build passes
+  900 MB and fails at 950 MB.
 - Translations of the interface and the map data: see [docs/i18n.md](docs/i18n.md).
 
 ## License

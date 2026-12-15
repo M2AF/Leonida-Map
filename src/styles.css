@@ -98,6 +98,22 @@ body.closed #side {
   background-clip: text;
   color: transparent;
 }
+.brand-title {
+  margin: 0;
+  font: inherit;
+}
+.brand-title > span:not(.vh) {
+  display: block;
+}
+/* Read by screen readers and search engines, not shown. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .tagline {
   margin: 6px 0 14px;
   color: var(--sand);

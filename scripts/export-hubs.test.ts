@@ -41,7 +41,7 @@ describe("list pages", () => {
     const html = pages.get("c/meteorites/")!;
     expect(html).toContain('<a href="../../l/meteorite-001/">');
     expect(html).toContain('<a href="../../?id=meteorite-002">');
-    expect(html).toContain("<title>GTA 6 Meteorites: all 2 locations | Open GTA 6 Map</title>");
+    expect(html).toContain("<title>GTA 6 Meteorites: all 2 locations | GTA 6 Map</title>");
     expect(html).toContain(`<link rel="canonical" href="${site}/c/meteorites/">`);
   });
 

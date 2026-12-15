@@ -96,6 +96,8 @@ export const en = {
 
   // Static pages (scripts/export-pages.ts and export-hubs.ts): location, category, district and browse pages
   pageLead: "{what} in {district}, Leonida.",
+  /** A place outside every district: only the state. */
+  pageLeadState: "{what} in Leonida.",
   pageBasedOn: "Based on {place}.",
   pageWhatWhere: "{what} in {district}",
   pageShotAlt: "Where to find {name}",

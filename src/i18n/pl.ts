@@ -92,6 +92,7 @@ export const pl: Dict = {
 
   // Static pages
   pageLead: "{what}, {district}, Leonida.",
+  pageLeadState: "{what}, Leonida.",
   pageBasedOn: "Pierwowzór: {place}.",
   pageWhatWhere: "{what}, {district}",
   pageShotAlt: "Gdzie znaleźć: {name}",

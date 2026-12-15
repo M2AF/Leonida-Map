@@ -38,6 +38,12 @@ describe("hasPage", () => {
 });
 
 describe("metaDescription", () => {
+  it("names only the state for a place outside every district", () => {
+    expect(metaDescription({ ...card, type: undefined, description: "" }, "Meteorite", "Leonida")).toBe(
+      "Meteorite in Leonida.",
+    );
+  });
+
   it("leads with what and where", () => {
     expect(metaDescription({ ...card, description: "" }, "Los Santos Panic card", "Key Lento")).toBe(
       "Los Santos Panic card in Key Lento, Leonida.",
@@ -56,7 +62,7 @@ describe("buildPage", () => {
 
   it("has a canonical URL, title and preview image for search and sharing", () => {
     expect(html).toContain(`<link rel="canonical" href="${site}/l/hidden-package-001/">`);
-    expect(html).toContain("<title>Los Santos Panic card: Marquise Bernard, Key Lento | Open GTA 6 Map</title>");
+    expect(html).toContain("<title>Los Santos Panic card: Marquise Bernard, Key Lento | GTA 6 Map</title>");
     expect(html).toContain(`content="${site}/screenshots/hidden-package-001.webp"`);
   });
 
@@ -97,7 +103,7 @@ describe("labels", () => {
       [],
       site,
     );
-    expect(hotel).toContain("<title>Vice Regal (Hotel), Vice Beach | Open GTA 6 Map</title>");
+    expect(hotel).toContain("<title>Vice Regal (Hotel), Vice Beach | GTA 6 Map</title>");
     expect(hotel).toContain(
       '<dd><bdi><a href="https://www.google.com/maps/search/?api=1&amp;query=Ritz" rel="noopener">Ritz</a></bdi></dd>',
     );
@@ -153,7 +159,7 @@ describe("buildNotFound", () => {
 
 it("numbers the title when other pages share the name and district", () => {
   const html = buildPage(card, kind, "Key Lento", [], site, undefined, undefined, undefined, 12);
-  expect(html).toContain("<title>Los Santos Panic card: Marquise Bernard #12, Key Lento | Open GTA 6 Map</title>");
+  expect(html).toContain("<title>Los Santos Panic card: Marquise Bernard #12, Key Lento | GTA 6 Map</title>");
 });
 
 describe("pages in other languages", () => {

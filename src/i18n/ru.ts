@@ -93,6 +93,7 @@ export const ru: Dict = {
 
   // Static pages
   pageLead: "{what}, {district}, Леонида.",
+  pageLeadState: "{what}, Леонида.",
   pageBasedOn: "Прототип: {place}.",
   pageWhatWhere: "{what}, {district}",
   pageShotAlt: "Где найти: {name}",

@@ -92,6 +92,7 @@ export const ar: Dict = {
 
   // Static pages
   pageLead: "{what} في {district}، Leonida.",
+  pageLeadState: "{what} في Leonida.",
   pageBasedOn: "مستوحى من {place}.",
   pageWhatWhere: "{what} في {district}",
   pageShotAlt: "أين تجد {name}",

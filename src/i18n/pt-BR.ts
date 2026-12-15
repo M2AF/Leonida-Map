@@ -92,6 +92,7 @@ export const ptBR: Dict = {
 
   // Static pages
   pageLead: "{what} em {district}, Leonida.",
+  pageLeadState: "{what} em Leonida.",
   pageBasedOn: "Baseado em {place}.",
   pageWhatWhere: "{what} em {district}",
   pageShotAlt: "Onde encontrar {name}",
