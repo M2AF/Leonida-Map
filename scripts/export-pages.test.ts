@@ -151,6 +151,11 @@ describe("buildNotFound", () => {
   });
 });
 
+it("numbers the title when other pages share the name and district", () => {
+  const html = buildPage(card, kind, "Key Lento", [], site, undefined, undefined, undefined, 12);
+  expect(html).toContain("<title>Los Santos Panic card: Marquise Bernard #12, Key Lento | Open GTA 6 Map</title>");
+});
+
 describe("pages in other languages", () => {
   const l10n: L10n = {
     kinds: { card: "Cartões colecionáveis" },

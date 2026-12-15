@@ -1,3 +1,5 @@
+// First: it may move progress from the old address before anything reads localStorage.
+import "./moved";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 import { render } from "@solidjs/web";

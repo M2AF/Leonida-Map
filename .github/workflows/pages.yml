@@ -115,3 +115,5 @@ jobs:
           source-dir: dist
           preview-branch: gh-pages
           umbrella-dir: pr-preview
+          # The site has its own domain (dist/CNAME); without this the preview link names github.io.
+          pages-base-url: gta6.fbritoferreira.com

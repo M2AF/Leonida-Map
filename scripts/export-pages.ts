@@ -13,6 +13,7 @@ import { districtAt, realWorldMapUrl, toGame, type Outline } from "../src/geo.ts
 import { mergePlaces } from "../src/merge.ts";
 import { splitFacts } from "../src/facts.ts";
 import { breadcrumbLd, buildHubs, slug } from "./export-hubs.ts";
+import { SITE_URL } from "./site.ts";
 import { LANGS, type Lang } from "../src/i18n.ts";
 import type { L10n } from "../src/l10n.ts";
 import type { Key } from "../src/i18n/en.ts";
@@ -97,6 +98,8 @@ export function buildPage(
   /** The screenshot's pixel size, so the page reserves its space before it loads (no layout shift). */
   shot?: { width: number; height: number },
   loc: PageLang = ENGLISH,
+  /** Set when other pages share this name and district, so the title still tells them apart. */
+  nth?: number,
 ) {
   const { t } = loc;
   const path = `l/${it.id}/`;
@@ -106,7 +109,8 @@ export function buildPage(
   const kName = kindIn(loc, kind.key, kind.name);
   const category = what(it, kName, loc);
   const { name, description } = localized(loc, it);
-  const title = `${label(name, category)}, ${district} | Open GTA 6 Map`;
+  const heading = `${label(name, category)}${nth ? ` #${nth}` : ""}, ${district}`;
+  const title = `${heading} | Open GTA 6 Map`;
   const image = it.screenshot ? `${siteUrl}/${it.screenshot}` : `${siteUrl}/og.jpg`;
   const { gx, gy } = toGame(it.x, it.y);
   const { text, facts: details } = splitFacts(it.description ?? "");
@@ -130,7 +134,7 @@ export function buildPage(
 ${alternates(siteUrl, path)}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Open GTA 6 Map">
-<meta property="og:title" content="${esc(`${label(name, category)}, ${district}`)}">
+<meta property="og:title" content="${esc(heading)}">
 <meta property="og:description" content="${esc(metaDescription(it, category, district, loc))}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${esc(image)}">
@@ -143,6 +147,7 @@ ${breadcrumbLd([
 ])}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23FF5FA2'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="${up}pages.css">
+<script async src="${up}ga.js"></script>
 </head>
 <body class="loc">
 <main>
@@ -247,8 +252,7 @@ ${files.map((f) => `  <sitemap><loc>${siteUrl}/${f}</loc></sitemap>`).join("\n")
 
 if (import.meta.main) {
   const read = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as T;
-  const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? "fbritoferreira/gta6").split("/");
-  const siteUrl = `https://${owner.toLowerCase()}.github.io/${repo}`;
+  const siteUrl = SITE_URL;
   const kinds = new Map(read<{ kinds: Kind[] }>("public/data/categories.json").kinds.map((k) => [k.key, k]));
   const districts = read<Outline[]>("public/data/districts.json");
   const { items: all, merged } = mergePlaces(
@@ -260,7 +264,11 @@ if (import.meta.main) {
   const districtOf = new Map(all.map((it) => [it.id, districtAt(it.x, it.y, districts) ?? "Leonida"]));
 
   // Worked out once and reused by every language: nearby pages and screenshot sizes.
-  const extras = new Map<string, { nearby: Entry[]; shot?: { width: number; height: number } }>();
+  const extras = new Map<string, { nearby: Entry[]; shot?: { width: number; height: number }; nth?: number }>();
+  // 206 "Meteorite Fragment" pages out in Leonida would share a title: number them by their id.
+  const key = (it: Entry) => `${it.name}|${districtOf.get(it.id)}`;
+  const shared = new Map<string, number>();
+  for (const it of pages) shared.set(key(it), (shared.get(key(it)) ?? 0) + 1);
   for (const it of pages) {
     const nearby = pages
       .filter((o) => o !== it)
@@ -272,6 +280,7 @@ if (import.meta.main) {
     extras.set(it.id, {
       nearby,
       shot: meta?.width && meta.height ? { width: meta.width, height: meta.height } : undefined,
+      nth: shared.get(key(it))! > 1 ? Number(/\d+$/.exec(it.id)?.[0]) || undefined : undefined,
     });
   }
 
@@ -282,7 +291,7 @@ if (import.meta.main) {
     const loc = pageLang(lang, lang === "en" ? {} : read<L10n>(l10nFile));
     const dir = `dist/${loc.prefix}`;
     for (const it of pages) {
-      const { nearby, shot } = extras.get(it.id)!;
+      const { nearby, shot, nth } = extras.get(it.id)!;
       mkdirSync(`${dir}l/${it.id}`, { recursive: true });
       writeFileSync(
         `${dir}l/${it.id}/index.html`,
@@ -295,6 +304,7 @@ if (import.meta.main) {
           (k) => kinds.get(k)?.name ?? k,
           shot,
           loc,
+          nth,
         ),
       );
     }
@@ -350,6 +360,9 @@ if (import.meta.main) {
   writeFileSync("dist/sitemap.xml", buildSitemapIndex(sitemaps, siteUrl));
   writeFileSync("dist/pages.css", PAGES_CSS);
   writeFileSync("dist/404.html", buildNotFound(siteUrl));
+  // GitHub Pages serves the site at the domain named in CNAME and redirects the github.io address to it.
+  const host = new URL(siteUrl).hostname;
+  if (!host.endsWith(".github.io")) writeFileSync("dist/CNAME", `${host}\n`);
   writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
   console.log(
     `location pages: ${pages.length} x ${sitemaps.length} languages, list pages: ${hubCount}, sitemaps, robots.txt, 404.html`,

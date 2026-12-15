@@ -4,8 +4,13 @@ An open-source map of Leonida from GTA 6: base map tiles, collectibles, activiti
 real-life counterparts, and screenshots. Everything is plain JSON and images, hosted on GitHub Pages, so you can use it
 in your own map, app or tool.
 
-- Map: https://fbritoferreira.github.io/gta6/
-- Index of every hosted file: https://fbritoferreira.github.io/gta6/assets.json
+- Map: https://gta6.fbritoferreira.com/
+- Index of every hosted file: https://gta6.fbritoferreira.com/assets.json
+
+The site moved here from `fbritoferreira.github.io/gta6/` in December 2026. Old links redirect, path and query
+included. Code that fetches the data from another website must use the new address: GitHub's redirect has no CORS
+header, so a browser blocks the old one. Progress marked on the old address comes along on a browser's first visit
+([`src/moved.ts`](src/moved.ts)).
 
 No ads and no paywall. If the map helps you, you can [buy me a coffee](https://buymeacoffee.com/fbritoferreira) to cover hosting.
 
@@ -26,19 +31,19 @@ The map is drawn on the GPU with [MapLibre GL JS](https://maplibre.org), pins in
 the centre first. With a keyboard or screen reader, open it, pick a location, and focus moves into its popup.
 
 There are list pages too: one per category (`/c/meteorites/`), one per district (`/d/hamlet/`) and an index of both
-([`/browse/`](https://fbritoferreira.github.io/gta6/browse/), linked from the panel), each listing every location with where it
+([`/browse/`](https://gta6.fbritoferreira.com/browse/), linked from the panel), each listing every location with where it
 is (`scripts/export-hubs.ts`). They link every location page, so none is reachable only through the sitemap.
 
-Locations also have their own pages for search engines, at `https://fbritoferreira.github.io/gta6/l/<id>/` (for example
-[`/l/hidden-package-001/`](https://fbritoferreira.github.io/gta6/l/hidden-package-001/)), listed in
-[`sitemap.xml`](https://fbritoferreira.github.io/gta6/sitemap.xml) (an index of one sitemap per language). A missing `/l/<id>/` page forwards to the map at that id; any other
+Locations also have their own pages for search engines, at `https://gta6.fbritoferreira.com/l/<id>/` (for example
+[`/l/hidden-package-001/`](https://gta6.fbritoferreira.com/l/hidden-package-001/)), listed in
+[`sitemap.xml`](https://gta6.fbritoferreira.com/sitemap.xml) (an index of one sitemap per language). A missing `/l/<id>/` page forwards to the map at that id; any other
 missing page shows a short "not on the map" page (`404.html`). `scripts/export-pages.ts` writes them during the
 build: plain HTML with the name, district, screenshot, real-life counterpart, nearby locations and an "Open on the
 map" link. Only locations with a description or screenshot, and places with a real-world address, get a page.
 
 Every location and list page also exists in each of the map's other languages, under a prefix: `/pt-pt/`, `/pt-br/`,
 `/ru/`, `/fr/`, `/de/`, `/es/`, `/pl/` and `/ar/` (for example
-[`/pt-pt/c/meteorites/`](https://fbritoferreira.github.io/gta6/pt-pt/c/meteorites/)). English stays at the root, paths
+[`/pt-pt/c/meteorites/`](https://gta6.fbritoferreira.com/pt-pt/c/meteorites/)). English stays at the root, paths
 keep their English slugs, each page links its other languages (and tells search engines with `hreflang`), and "Open
 on the map" opens the map in the page's language. Arabic pages read right to left.
 
@@ -56,34 +61,35 @@ carries it to another device: opening the link asks whether to replace that devi
 holds one bit per trackable location in data order, plus how many it covers and a checksum of those, so it keeps
 working after a data sync adds locations (they start unfound); if earlier entries changed, it is reported as outdated
 instead of marking the wrong locations (`src/progress.ts`). There are no accounts and
-nothing is sent to a server.
+nothing is sent to a server. The live site counts visits with Google Analytics (GA4, [`public/ga.js`](public/ga.js));
+previews, local builds and forks do not load it.
 
 ## Use the data
 
 Every file in [`public/`](public) is published at the same path on the site, so the URL for any file is the site
 address plus its path:
 
-| What               | URL                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| Locations          | `https://fbritoferreira.github.io/gta6/data/locations.json`                                   |
-| Places             | `https://fbritoferreira.github.io/gta6/data/places.json`                                      |
-| Categories         | `https://fbritoferreira.github.io/gta6/data/categories.json`                                  |
-| District outlines  | `https://fbritoferreira.github.io/gta6/data/districts.json`                                   |
-| Land (coastline)   | `https://fbritoferreira.github.io/gta6/data/land.json`                                        |
-| Surface            | `https://fbritoferreira.github.io/gta6/data/surface.json`                                     |
-| Roads              | `https://fbritoferreira.github.io/gta6/data/roads.json`                                       |
-| Railways           | `https://fbritoferreira.github.io/gta6/data/rails.json`                                       |
-| Route shields      | `https://fbritoferreira.github.io/gta6/data/routes.json`                                      |
-| Base map tiles     | `https://fbritoferreira.github.io/gta6/tiles/{night,day}/{z}/{z},{y},{x}.webp`                |
-| Pins               | `https://fbritoferreira.github.io/gta6/icons/pins/{type}.webp`                                |
-| Screenshots        | `https://fbritoferreira.github.io/gta6/screenshots/{id}.webp`                                 |
-| Everything, listed | `https://fbritoferreira.github.io/gta6/assets.json`                                           |
-| Mobile apps        | `https://fbritoferreira.github.io/gta6/mobile/version.json` (see [Mobile apps](#mobile-apps)) |
+| What               | URL                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| Locations          | `https://gta6.fbritoferreira.com/data/locations.json`                                   |
+| Places             | `https://gta6.fbritoferreira.com/data/places.json`                                      |
+| Categories         | `https://gta6.fbritoferreira.com/data/categories.json`                                  |
+| District outlines  | `https://gta6.fbritoferreira.com/data/districts.json`                                   |
+| Land (coastline)   | `https://gta6.fbritoferreira.com/data/land.json`                                        |
+| Surface            | `https://gta6.fbritoferreira.com/data/surface.json`                                     |
+| Roads              | `https://gta6.fbritoferreira.com/data/roads.json`                                       |
+| Railways           | `https://gta6.fbritoferreira.com/data/rails.json`                                       |
+| Route shields      | `https://gta6.fbritoferreira.com/data/routes.json`                                      |
+| Base map tiles     | `https://gta6.fbritoferreira.com/tiles/{night,day}/{z}/{z},{y},{x}.webp`                |
+| Pins               | `https://gta6.fbritoferreira.com/icons/pins/{type}.webp`                                |
+| Screenshots        | `https://gta6.fbritoferreira.com/screenshots/{id}.webp`                                 |
+| Everything, listed | `https://gta6.fbritoferreira.com/assets.json`                                           |
+| Mobile apps        | `https://gta6.fbritoferreira.com/mobile/version.json` (see [Mobile apps](#mobile-apps)) |
 
 GitHub Pages sends `Access-Control-Allow-Origin: *`, so you can `fetch` these from any site. With Leaflet:
 
 ```js
-const BASE = "https://fbritoferreira.github.io/gta6";
+const BASE = "https://gta6.fbritoferreira.com";
 const map = L.map("map", { crs: L.CRS.Simple, minZoom: 0, maxZoom: 7 });
 L.tileLayer(`${BASE}/tiles/night/{z}/{z},{y},{x}.webp`, { tileSize: 256, maxNativeZoom: 5, noWrap: true }).addTo(map);
 
@@ -113,9 +119,9 @@ article with `<map width="100%" height="600px">Map:GTA VI: Hidden Packages</map>
 only draws image maps and leaves an empty box, so the sync below rewrites any `{{Map|data=Map:GTA VI: ...}}` it finds
 to `<map>`.
 
-- `https://fbritoferreira.github.io/gta6/wiki/index.json`: the page titles and where to get each one
-- `https://fbritoferreira.github.io/gta6/wiki/maps/<kind>.json`: the JSON for a `Map:GTA VI: ...` page
-- `https://fbritoferreira.github.io/gta6/wiki/articles/<n>.wiki`: the generated block of an article (below)
+- `https://gta6.fbritoferreira.com/wiki/index.json`: the page titles and where to get each one
+- `https://gta6.fbritoferreira.com/wiki/maps/<kind>.json`: the JSON for a `Map:GTA VI: ...` page
+- `https://gta6.fbritoferreira.com/wiki/articles/<n>.wiki`: the generated block of an article (below)
 
 `scripts/export-wiki.ts` builds them; Places (shops, food, transport) are left out, as the wiki maps only collectibles
 and activities. Cocaine flamingos have their own map, `Map:GTA VI: Cocaine Flamingos`, apart from the other hidden
@@ -147,7 +153,7 @@ yourself:
 
 ```html
 <iframe
-  src="https://fbritoferreira.github.io/gta6/?embed=1"
+  src="https://gta6.fbritoferreira.com/?embed=1"
   width="100%"
   height="600"
   style="border:0"

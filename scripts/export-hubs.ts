@@ -84,6 +84,7 @@ ${alternates(o.siteUrl, o.path)}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23FF5FA2'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>">
 ${breadcrumbLd(o.crumbs)}
 <link rel="stylesheet" href="${up}pages.css">
+<script async src="${up}ga.js"></script>
 </head>
 <body class="hub">
 <main>
