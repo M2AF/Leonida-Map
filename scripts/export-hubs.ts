@@ -122,7 +122,8 @@ export function buildHubs(items: HubItem[], kinds: HubKind[], groups: string[], 
   const { t } = loc;
   const byName = (a: HubItem, b: HubItem) => a.name.localeCompare(b.name, loc.lang, { numeric: true });
   const at = (path: string) => `${siteUrl}/${loc.prefix}${path}`;
-  const home: [string, string] = ["Open GTA 6 Map", at("")];
+  // The map has no language prefix: it takes ?lang=.
+  const home: [string, string] = ["Open GTA 6 Map", `${siteUrl}/${loc.prefix ? `?lang=${loc.lang}` : ""}`];
   const browse: [string, string] = [t("browse"), at("browse/")];
   const districts = [...new Set(items.map((it) => it.district))].filter((d) => d !== "Leonida").sort();
   const pages: [path: string, html: string][] = [];

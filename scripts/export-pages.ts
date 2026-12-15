@@ -146,7 +146,7 @@ ${breadcrumbLd([
 </head>
 <body class="loc">
 <main>
-<p class="crumb"><a href="${home}">Open GTA 6 Map</a> / ${district === "Leonida" ? esc(district) : `<a href="${home}d/${slug(district)}/">${esc(district)}</a>`} / <a href="${home}c/${slug(kind.name)}/">${esc(kName)}</a></p>
+<p class="crumb"><a href="${up}${loc.prefix ? `?lang=${loc.lang}` : ""}">Open GTA 6 Map</a> / ${district === "Leonida" ? esc(district) : `<a href="${home}d/${slug(district)}/">${esc(district)}</a>`} / <a href="${home}c/${slug(kind.name)}/">${esc(kName)}</a></p>
 <h1><bdi>${esc(name)}</bdi></h1>
 ${name !== it.name ? `<p class="orig" lang="en" dir="ltr">${esc(it.name)}</p>` : ""}
 <p class="kind"><span class="dot" style="background:${kind.colour}" aria-hidden="true"></span>${esc(t("pageWhatWhere", { what: category, district }))}</p>

@@ -63,6 +63,7 @@ describe("list pages in another language", () => {
     expect(html).toContain('<a href="../../../pl/l/meteorite-001/">');
     expect(html).toContain('<a href="../../../?lang=pl&id=meteorite-002">');
     expect(html).toContain("<h1>GTA 6: Meteoryty</h1>");
+    expect(html).toContain('<a href="../../../?lang=pl">Open GTA 6 Map</a>');
   });
 
   it("names groups and categories in the language on the browse page", () => {

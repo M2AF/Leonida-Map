@@ -166,6 +166,8 @@ describe("pages in other languages", () => {
     expect(html).toContain(`<link rel="canonical" href="${site}/pt-pt/l/hidden-package-001/">`);
     expect(html).toContain('href="../../../?lang=pt&id=hidden-package-001"');
     expect(html).toContain('<img src="../../../screenshots/hidden-package-001.webp"');
+    // The map has no prefix: its breadcrumb opens it in the language instead.
+    expect(html).toContain('<p class="crumb"><a href="../../../?lang=pt">Open GTA 6 Map</a>');
   });
 
   it("shows the translated name with the original under it, and the translated description", () => {
