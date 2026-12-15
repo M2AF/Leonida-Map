@@ -202,7 +202,8 @@ Everything here lives in `public/` and is served as is.
 - `data/categories.json`: every `kind` with its name, colour, icon (an emoji glyph), group, and whether players can mark
   it as found.
 - `pnpm validate` also lists possible duplicates to check by hand (same name close together, or two entries at the
-  same coordinates); they are notes, not errors, since some are real pairs.
+  same coordinates); they are notes, not errors, since some are real pairs. A pair checked and kept goes in
+  `data/not-duplicates.json` (its ids and a reason) so it isn't listed again.
 - `data/removed.json`: ids taken out on purpose (duplicates, things not in the game), each with a reason. The data
   sync never adds them back, and `pnpm build` fails if one reappears. To remove a location, delete its entry and list
   its id here.

@@ -268,4 +268,15 @@ describe("possibleDuplicates", () => {
       'arcade-1 and arcade-2, 0.00 apart ("Bang For Your Buck" / "Street Trash 3")',
     ]);
   });
+  it("skips a pair already checked and kept", () => {
+    const list = [
+      at("a-1", "arcade", "One", 5, 5),
+      at("a-2", "arcade", "Two", 5, 5),
+      at("a-3", "arcade", "Three", 5, 5),
+    ];
+    expect(possibleDuplicates(list, [["a-1", "a-2"]])).toEqual([
+      'a-1 and a-3, 0.00 apart ("One" / "Three")',
+      'a-2 and a-3, 0.00 apart ("Two" / "Three")',
+    ]);
+  });
 });
