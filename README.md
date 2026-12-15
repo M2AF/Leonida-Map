@@ -277,6 +277,7 @@ Corrections and new locations are welcome as pull requests.
   `deploy` and `cla` checks must pass before anything merges, admins included, so auto-merge waits for a green build.
 - Each pull request gets a temporary preview on GitHub Pages under `pr-preview/pr-<number>/`. The link is posted on the
   PR and the preview is deleted when the PR closes. Merges to `main` deploy to the live site.
+- Translations of the interface and the map data: see [docs/i18n.md](docs/i18n.md).
 
 ## License
 

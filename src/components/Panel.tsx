@@ -6,6 +6,7 @@ import { MapOptions } from "./MapOptions";
 import { CategoryList } from "./CategoryList";
 import { InView } from "./InView";
 import { PanelFooter } from "./PanelFooter";
+import { t } from "../i18n";
 
 /** The floating side panel. It slides away when closed; the map's Filters button brings it back. */
 export function Panel() {
@@ -21,7 +22,7 @@ export function Panel() {
   );
 
   return (
-    <aside id="side" aria-label="Map options">
+    <aside id="side" aria-label={t("mapOptions")}>
       <header>
         <Brand />
         <Search />

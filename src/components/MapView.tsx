@@ -1,6 +1,7 @@
 import { createEffect, onSettled, untrack } from "solid-js";
 import { createMap } from "../map";
 import { useApp } from "../state";
+import { t } from "../i18n";
 
 /** Hosts the imperative Leaflet map and keeps it in step with the shared state. */
 export function MapView() {
@@ -37,5 +38,5 @@ export function MapView() {
     ({ map }) => map?.foundChanged(),
   );
 
-  return <div id="map" ref={el} aria-label="Map of Leonida" />;
+  return <div id="map" ref={el} aria-label={t("mapLabel")} />;
 }

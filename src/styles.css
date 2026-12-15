@@ -407,6 +407,15 @@ details.group:not([open]) .chev,
   color: var(--gulf);
   border-color: var(--bone);
 }
+#side footer .lang {
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--gulf);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* under 16px iOS zooms the page when it opens */
+}
 #side footer .license {
   margin-left: auto;
   color: var(--haze);
@@ -618,6 +627,12 @@ body:not(.closed) .ctl-filters {
   color: var(--sand);
   font-size: 11.5px;
   font-weight: 600;
+}
+/* The original name under a translated one, as on a translated card game's cards. */
+.pop .pop-orig {
+  margin: 2px 0 0;
+  color: var(--haze);
+  font-size: 12.5px;
 }
 .pop h3 {
   margin: 6px 0 0;

@@ -25,6 +25,7 @@ import type { Filters, View } from "./url";
 import { copy } from "./copy";
 import { LICENSE_URL, REPO_URL } from "./repo";
 import { splitFacts } from "./facts";
+import { t } from "./i18n";
 import { lngLatToUnits, TILES, tilePath, toLeafletZoom, toMapZoom, unitsToLngLat } from "./coords";
 import {
   districtAt,
@@ -508,7 +509,8 @@ export async function createMap(o: MapOptions) {
   filtersBtn.className = "ctl ctl-filters";
   filtersBtn.type = "button";
   filtersBtn.innerHTML =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Filters';
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> ' +
+    esc(t("filters"));
   filtersBtn.onclick = () => o.openPanel();
   control(filtersBtn, "top-left");
   map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
@@ -559,13 +561,14 @@ export async function createMap(o: MapOptions) {
   const openItem = (it: Item) => openPopup(at.get(it.id)!, popup(it), { minWidth: 280, offset: 22, ring: true });
 
   /** The description's prose, then its labelled facts (take value, security...) as rows. */
-  function describe(description?: string) {
-    if (!description) return "";
-    const { text, facts } = splitFacts(description);
+  function describe(it: Item) {
+    if (!it.description) return "";
+    const { text, facts } = splitFacts(it.description);
+    const prose = it.l10n?.description ?? text;
     return (
-      (text ? `<p>${esc(text)}</p>` : "") +
+      (prose ? `<p>${esc(prose)}</p>` : "") +
       (facts.length
-        ? `<dl class="pop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
+        ? `<dl class="pop-facts">${facts.map(([k, v]) => `<dt>${esc(o.data.factLabel(k))}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
         : "")
     );
   }
@@ -575,31 +578,32 @@ export async function createMap(o: MapOptions) {
     const el = document.createElement("div");
     el.className = "pop";
     el.innerHTML = `
-      ${it.screenshot ? `<a class="pop-shot" href="${esc(it.screenshot)}" target="_blank" rel="noopener"><img src="${esc(it.screenshot)}" alt="Screenshot of ${esc(it.name)}" loading="lazy"></a>` : ""}
+      ${it.screenshot ? `<a class="pop-shot" href="${esc(it.screenshot)}" target="_blank" rel="noopener"><img src="${esc(it.screenshot)}" alt="${esc(t("screenshotOf", { name: it.name }))}" loading="lazy"></a>` : ""}
       <div class="pop-body">
-        <div class="pop-kind"><img src="${itemIcon(it)}" alt="">${esc(it.type || c.name)}</div>
-        <h3>${esc(it.name)}</h3>
-        ${it.edition === "ultimate" ? '<p class="pop-edition">Ultimate Edition only</p>' : ""}
-        ${describe(it.description)}
+        <div class="pop-kind"><img src="${itemIcon(it)}" alt="">${esc(it.l10n?.type ?? (it.type || c.name))}</div>
+        <h3>${esc(it.label)}</h3>
+        ${it.label !== it.name ? `<p class="pop-orig" lang="en">${esc(it.name)}</p>` : ""}
+        ${it.edition === "ultimate" ? `<p class="pop-edition">${esc(t("ultimateOnly"))}</p>` : ""}
+        ${describe(it)}
         ${it.area || it.district ? `<p class="muted">${esc(it.area || it.district)}</p>` : ""}
-        ${it.real_life ? `<p><span class="muted">Real life:</span> <a href="${esc(realWorldMapUrl(it.real_life, it.real_life_lat, it.real_life_lng))}" target="_blank" rel="noopener">${esc(it.real_life)}</a>${it.real_life_street_view_pano ? ` (<a href="${esc(streetViewUrl(it.real_life_street_view_pano))}" target="_blank" rel="noopener">Street View</a>)` : ""}</p>` : ""}
-        ${it.service ? `<p><span class="muted">Service:</span> ${esc(it.service)}</p>` : ""}
+        ${it.real_life ? `<p><span class="muted">${esc(t("realLife"))}</span> <a href="${esc(realWorldMapUrl(it.real_life, it.real_life_lat, it.real_life_lng))}" target="_blank" rel="noopener">${esc(it.real_life)}</a>${it.real_life_street_view_pano ? ` (<a href="${esc(streetViewUrl(it.real_life_street_view_pano))}" target="_blank" rel="noopener">${esc(t("streetView"))}</a>)` : ""}</p>` : ""}
+        ${it.service ? `<p><span class="muted">${esc(t("service"))}</span> ${esc(it.service)}</p>` : ""}
         <div class="pop-actions">
           ${c.pinnable ? '<button type="button" class="btn found-btn"></button>' : ""}
-          <button type="button" class="btn" data-copy>Copy link</button>
-          ${c.pinnable ? '<button type="button" class="btn" data-next>Next nearby</button>' : ""}
+          <button type="button" class="btn" data-copy>${esc(t("copyLink"))}</button>
+          ${c.pinnable ? `<button type="button" class="btn" data-next>${esc(t("nextNearby"))}</button>` : ""}
         </div>
         <div class="pop-links">
-          <a class="pop-report" href="${esc(screenshotUrl(it))}" target="_blank" rel="noopener">${it.screenshot ? "Replace screenshot" : "Add a screenshot"}</a>
-          ${c.group === "Places" ? `<a class="pop-report" href="${esc(realWorldUrl(it))}" target="_blank" rel="noopener">${it.real_life ? "Wrong real-world spot?" : "Suggest a real-world spot"}</a>` : ""}
-          <a class="pop-report" href="${esc(wrongLocationUrl(it))}" target="_blank" rel="noopener">Report a problem</a>
+          <a class="pop-report" href="${esc(screenshotUrl(it))}" target="_blank" rel="noopener">${esc(t(it.screenshot ? "replaceScreenshot" : "addScreenshot"))}</a>
+          ${c.group === "Places" ? `<a class="pop-report" href="${esc(realWorldUrl(it))}" target="_blank" rel="noopener">${esc(t(it.real_life ? "wrongRealWorld" : "suggestRealWorld"))}</a>` : ""}
+          <a class="pop-report" href="${esc(wrongLocationUrl(it))}" target="_blank" rel="noopener">${esc(t("reportProblem"))}</a>
         </div>
       </div>`;
     const fb = el.querySelector<HTMLButtonElement>(".found-btn");
     if (fb) {
       const paint = (on: boolean) => {
         fb.setAttribute("aria-pressed", String(on));
-        fb.textContent = on ? "Found" : "Mark as found";
+        fb.textContent = t(on ? "foundBtn" : "markFound");
       };
       paint(o.isFound(it.id));
       fb.onclick = () => paint(o.toggleFound(it.id));
@@ -620,7 +624,7 @@ export async function createMap(o: MapOptions) {
           )
           .sort((a, b) => d(a) - d(b))[0];
         if (target) controller.focus(target.id);
-        else next.textContent = "All found here";
+        else next.textContent = t("allFoundHere");
       };
     el.querySelector<HTMLButtonElement>("[data-copy]")!.onclick = (e) =>
       copy(`${BASE}?id=${encodeURIComponent(it.id)}`, e.currentTarget as HTMLElement);
@@ -645,7 +649,7 @@ export async function createMap(o: MapOptions) {
     if (name) map.setFeatureState({ source: "districts", id: name }, { hover: true });
   };
   const clusterTip = (p: Record<string, unknown>) =>
-    `${Number(p.point_count)} locations<br>${clusterKinds(p)
+    `${esc(t("nLocations", { n: Number(p.point_count) }))}<br>${clusterKinds(p)
       .slice(0, 3)
       .map(([k, n]) => `${n} ${esc(catBy[k].name.toLowerCase())}`)
       .join("<br>")}`;
@@ -660,14 +664,14 @@ export async function createMap(o: MapOptions) {
   map.on("mousemove", (e) => {
     const { x, y } = lngLatToUnits(e.lngLat);
     const { gx, gy } = toGame(x, y);
-    coords.textContent = `X ${fmt(gx)}   Y ${fmt(gy)}   Right-click to report a missing location`;
+    coords.textContent = `X ${fmt(gx)}   Y ${fmt(gy)}   ${t("coordsHint")}`;
     const f = hit(e.point),
       layer = f?.layer.id;
     map.getCanvas().style.cursor = f ? "pointer" : "";
     setHoverDistrict(layer?.startsWith("district") ? String(f!.properties.name) : undefined);
     if (layer === "pins") {
       const it = byId.get(String(f!.properties.id))!;
-      tip.setOffset(28).setLngLat(at.get(it.id)!).setHTML(esc(it.name)).addTo(map);
+      tip.setOffset(28).setLngLat(at.get(it.id)!).setHTML(esc(it.label)).addTo(map);
     } else if (layer === "clusters") {
       tip
         .setOffset(18)
@@ -716,10 +720,10 @@ export async function createMap(o: MapOptions) {
     el.innerHTML = `
       <div class="pop-body">
         <div class="pop-kind">${district ? esc(district) : "Leonida"}</div>
-        <h3>Something missing here?</h3>
+        <h3>${esc(t("missingHere"))}</h3>
         <p class="muted">X ${fmt(gx)}, Y ${fmt(gy)}</p>
         <div class="pop-actions">
-          <a class="btn primary" href="${esc(missingLocationUrl(x, y, district))}" target="_blank" rel="noopener">Report a missing location</a>
+          <a class="btn primary" href="${esc(missingLocationUrl(x, y, district))}" target="_blank" rel="noopener">${esc(t("reportMissing"))}</a>
         </div>
       </div>`;
     openPopup([where.lng, where.lat], el, { minWidth: 240, offset: 0, ring: false });
@@ -751,7 +755,7 @@ export async function createMap(o: MapOptions) {
   const labels = districts.map((d) => {
     const el = document.createElement("div");
     el.className = "place-label";
-    el.title = `Show only ${d.name}`;
+    el.title = t("showOnly", { name: d.name });
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     el.innerHTML = `<span>${esc(d.name)}</span>`;
@@ -785,7 +789,7 @@ export async function createMap(o: MapOptions) {
     a.href = `${BASE}?${full}`;
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = "Open full map";
+    a.textContent = t("openFullMap");
     control(a, "top-right");
   }
   if (document.fullscreenEnabled) {
@@ -793,8 +797,8 @@ export async function createMap(o: MapOptions) {
     const fs = document.createElement("button");
     fs.className = "ctl ctl-icon";
     fs.type = "button";
-    fs.title = "Full screen";
-    fs.setAttribute("aria-label", "Full screen");
+    fs.title = t("fullScreen");
+    fs.setAttribute("aria-label", t("fullScreen"));
     fs.innerHTML =
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
     fs.onclick = () =>

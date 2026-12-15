@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal } from "solid-js";
 import { copy } from "../copy";
 import { BASE, useApp } from "../state";
+import { t } from "../i18n";
 
 /** Builds the <iframe> code for the current view. */
 export function EmbedDialog() {
@@ -14,7 +15,7 @@ export function EmbedDialog() {
     const p = app.link(withView());
     p.set("embed", "1");
     const h = Math.max(200, height() || 600);
-    return `<iframe src="${BASE}?${p}" width="100%" height="${h}" style="border:0" loading="lazy" title="GTA 6 map" allowfullscreen></iframe>`;
+    return `<iframe src="${BASE}?${p}" width="100%" height="${h}" style="border:0" loading="lazy" title="${t("iframeTitle")}" allowfullscreen></iframe>`;
   });
 
   createEffect(
@@ -27,14 +28,11 @@ export function EmbedDialog() {
 
   return (
     <dialog ref={dialog} onClose={() => app.setEmbedOpen(false)}>
-      <h3>Embed this map</h3>
-      <p>
-        The embed opens with your current base map, categories and view. Keep the credit in the corner visible; the CC
-        BY 4.0 license requires it.
-      </p>
+      <h3>{t("embedTitle")}</h3>
+      <p>{t("embedText")}</p>
       <div class="row">
         <label>
-          Height{" "}
+          {t("height")}{" "}
           <input
             type="number"
             name="height"
@@ -52,16 +50,16 @@ export function EmbedDialog() {
             checked={withView()}
             onChange={(e) => setWithView(e.currentTarget.checked)}
           />{" "}
-          Start at my current view
+          {t("startAtView")}
         </label>
       </div>
-      <textarea readonly name="code" aria-label="Embed code" value={code()} />
+      <textarea readonly name="code" aria-label={t("embedCode")} value={code()} />
       <div class="row">
         <button class="btn primary" type="button" onClick={(e) => void copy(code(), e.currentTarget)}>
-          Copy code
+          {t("copyCode")}
         </button>
         <button class="btn" type="button" onClick={() => app.setEmbedOpen(false)}>
-          Close
+          {t("close")}
         </button>
       </div>
     </dialog>

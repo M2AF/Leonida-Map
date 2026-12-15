@@ -2,10 +2,11 @@ import { For, Show } from "solid-js";
 import type { Style } from "../url";
 import { useApp } from "../state";
 import { copy } from "../copy";
+import { t } from "../i18n";
 
-const STYLES: { value: Style; label: string }[] = [
-  { value: "night", label: "Night" },
-  { value: "day", label: "Day" },
+const STYLES: { value: Style; label: () => string }[] = [
+  { value: "night", label: () => t("night") },
+  { value: "day", label: () => t("day") },
 ];
 
 /** Base map switch plus the district and found toggles. */
@@ -13,11 +14,11 @@ export function MapOptions() {
   const app = useApp();
   const progress = (name: string) => {
     const p = app.districtProgress(name);
-    return `${p.got} of ${p.total} found`;
+    return t("districtProgress", { got: p.got, total: p.total });
   };
   return (
     <div class="bar">
-      <div class="seg" role="radiogroup" aria-label="Base map">
+      <div class="seg" role="radiogroup" aria-label={t("baseMap")}>
         <For each={STYLES}>
           {(s) => (
             <label>
@@ -28,7 +29,7 @@ export function MapOptions() {
                 checked={app.style() === s.value}
                 onChange={() => app.setStyle(s.value)}
               />{" "}
-              {s.label}
+              {s.label()}
             </label>
           )}
         </For>
@@ -38,23 +39,23 @@ export function MapOptions() {
           <button
             class="chip chip-on"
             type="button"
-            aria-label={`Showing only ${name()}, ${progress(name())}. Show all districts`}
+            aria-label={t("onlyDistrictLabel", { name: name(), progress: progress(name()) })}
             onClick={app.allDistricts}
           >
-            Only {name()}, {progress(name())} <span aria-hidden="true">×</span>
+            {t("onlyDistrict", { name: name(), progress: progress(name()) })} <span aria-hidden="true">×</span>
           </button>
         )}
       </Show>
-      <Chip label="Districts" name="labels" checked={app.labels()} onChange={app.setLabels} />
-      <Chip label="Hide found" name="hidefound" checked={app.hideFound()} onChange={app.setHideFound} />
-      <Chip label="Standard edition" name="edition" checked={app.hideUltimate()} onChange={app.setHideUltimate} />
+      <Chip label={t("districts")} name="labels" checked={app.labels()} onChange={app.setLabels} />
+      <Chip label={t("hideFound")} name="hidefound" checked={app.hideFound()} onChange={app.setHideFound} />
+      <Chip label={t("standardEdition")} name="edition" checked={app.hideUltimate()} onChange={app.setHideUltimate} />
       <button
         class="chip share-progress"
         type="button"
-        title="Copy a link that carries your found list to another device"
+        title={t("shareProgressTitle")}
         onClick={(e) => void copy(app.progressLink(), e.currentTarget)}
       >
-        Share progress
+        {t("shareProgress")}
       </button>
     </div>
   );
