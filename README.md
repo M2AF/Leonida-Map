@@ -226,7 +226,8 @@ Everything here lives in `public/` and is served as is.
   landmark, police, fire station, hospital, public transport, message in a bottle, cinema) are drawn in the same style
   by `pnpm pins` with [Lucide](https://lucide.dev) glyphs. To add a type, add a line there and run `pnpm pins`.
 - `icons/<kind>.svg`: fallback icons for categories without a pin, from [Lucide](https://lucide.dev) (ISC, see
-  `icons/LICENSE`). A kind with neither falls back to its emoji.
+  `icons/LICENSE`), one per category: `pnpm validate` fails on a category without one (pick it from
+  `lucide-static@1.77.0`, the version `scripts/make-pins.ts` uses).
 - `screenshots/`: one image per location that has one, named after the location's `id`.
 
 ### Coordinates

@@ -256,6 +256,11 @@ export function validateData(root: string): string[] {
     "Pin .webp files missing from icons/pins/index.json",
     [...pinFiles].filter((p) => !pinIndex.includes(p)),
   );
+  // The map draws icons/<kind>.svg on each category's badge; without one it shows an emoji and logs a 404.
+  report(
+    "Categories without an icons/<kind>.svg badge icon (a Lucide icon, see icons/LICENSE)",
+    categories.kinds.map((k) => k.key).filter((k) => !existsSync(join(root, `icons/${k}.svg`))),
+  );
 
   return problems;
 }

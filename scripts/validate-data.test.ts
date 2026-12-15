@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,6 +22,8 @@ function fixture(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
   for (const [path, value] of Object.entries(files)) writeFileSync(join(root, path), JSON.stringify(value));
+  for (const { key } of (files["data/categories.json"] as { kinds: { key: string }[] }).kinds)
+    writeFileSync(join(root, `icons/${key}.svg`), "<svg/>");
   return root;
 }
 
@@ -192,6 +194,12 @@ describe("validateData", () => {
       "data/locations.json": [{ id: "bank-001", kind: "bank", screenshot: "/screenshots/bank-001.webp" }],
     });
     expect(validateData(root).join()).toContain("no leading /");
+  });
+
+  it("reports a category without a badge icon", () => {
+    const root = fixture();
+    rmSync(join(root, "icons/food.svg"));
+    expect(validateData(root).join("\n")).toMatch(/without an icons\/<kind>\.svg[\s\S]*food/);
   });
 
   it("reports a kind that isn't in categories.json", () => {
