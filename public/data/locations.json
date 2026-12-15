@@ -37373,8 +37373,8 @@
     {
         "id": "waink-sculpture-010",
         "kind": "waink",
-        "x": 504.1,
-        "y": 466.3,
+        "x": 505.40625,
+        "y": 460.65625,
         "name": "Catalan Blvd Garden",
         "type": "WAiNK sculpture",
         "description": "Located near the shore.",
@@ -43283,16 +43283,6 @@
         "screenshot": "screenshots/gta6-card-liberty-city-wrath-006.webp"
     },
     {
-        "id": "card-americas-next-top-hooker-011",
-        "kind": "card",
-        "x": 506,
-        "y": 448.65625,
-        "name": "Chastity",
-        "type": "Americas Next Top Hooker card",
-        "description": "In a warehouse, follow the robotic voice saying Daddy inside, and it will be next to a laptop.",
-        "screenshot": "screenshots/gta6-card-americas-next-top-hooker-011.webp"
-    },
-    {
         "id": "weapon-spawn-045",
         "kind": "weapon",
         "x": 321.65625,
@@ -46471,16 +46461,6 @@
         "type": "Standout vehicle",
         "description": "A Ferrari-style replica.",
         "screenshot": "screenshots/gta6-vehicle-spawn-029.webp"
-    },
-    {
-        "id": "safe-058",
-        "kind": "safe",
-        "x": 490.875,
-        "y": 462.78125,
-        "name": "Safe (slum house)",
-        "type": "Safe",
-        "description": "Code: 9790.",
-        "screenshot": null
     },
     {
         "id": "yellow-loot-box-003",
@@ -52683,16 +52663,6 @@
         "screenshot": "screenshots/gta6-standout-vehicle-237.webp"
     },
     {
-        "id": "standout-vehicle-238",
-        "kind": "vehicle",
-        "x": 498.596875,
-        "y": 485.90625,
-        "name": "Brute Cherry Popper Boxville",
-        "type": "Standout vehicle",
-        "description": "Set: Topper; Brute Boxville used for deliveries by a Grassrivers dessert shop.",
-        "screenshot": "screenshots/gta6-standout-vehicle-238.webp"
-    },
-    {
         "id": "standout-vehicle-239",
         "kind": "vehicle",
         "x": 300.315625,
@@ -56929,7 +56899,7 @@
         "y": 448.53125,
         "name": "Easter Egg: Sex Doll Warehouse",
         "type": "Easter Egg",
-        "description": "A warehouse full of sex dolls.",
+        "description": "A warehouse full of sex dolls. The robot dolls show up at night.",
         "screenshot": "screenshots/gta6-easter-egg-008.webp"
     },
     {
@@ -69089,7 +69059,7 @@
         "y": 448.6875,
         "name": "America's Next Top Hooker card: Chastity (Standard)",
         "type": "Americas Next Top Hooker card",
-        "description": "Inside the warehouse, next to the computer. Second spot for this card.",
+        "description": "Inside the warehouse: follow the robotic voice saying Daddy, and the card is next to the computer. Second spot for this card.",
         "screenshot": "screenshots/gta6-card-americas-next-top-hooker-036.webp"
     },
     {
@@ -69535,8 +69505,8 @@
     {
         "id": "kitty-litter-lab-019",
         "kind": "kittylab",
-        "x": 487.95625,
-        "y": 475.175,
+        "x": 488,
+        "y": 474.7,
         "name": "Kitty Litter Lab: North Crosstown Condo",
         "type": "Kitty Litter Lab",
         "description": "Laundry van in front of the block. Take the stairs in the parking lot: the white door furthest right on the second floor.",
@@ -77833,16 +77803,6 @@
         "screenshot": "screenshots/gta6-meteorite-142.webp"
     },
     {
-        "id": "scoop-container-163",
-        "kind": "scoop",
-        "x": 485.96875,
-        "y": 441.96875,
-        "name": "Loop containers",
-        "type": "Scoop Container",
-        "description": "I dont have name and description idea. Im French",
-        "screenshot": "screenshots/gta6-scoop-container-163.webp"
-    },
-    {
         "id": "treasure-055",
         "kind": "treasure",
         "x": 541.03125,
@@ -78859,7 +78819,7 @@
         "y": 248.125,
         "name": "SCOOP Container",
         "type": "Scoop Container",
-        "description": "Destroy the gas cylinders to clear the door.",
+        "description": "In the forest, above the bunker. Destroy the gas cylinders to clear the door.",
         "screenshot": "screenshots/gta6-scoop-container-176.webp"
     },
     {
@@ -80761,16 +80721,6 @@
         "type": "Yellow Loot Box",
         "description": "Behind the Mount Kalaga sign.",
         "screenshot": "screenshots/gta6-yellow-loot-box-602.webp"
-    },
-    {
-        "id": "scoop-container-191",
-        "kind": "scoop",
-        "x": 461.46875,
-        "y": 251.25,
-        "name": "SCOOP Container (above the bunker)",
-        "type": "Scoop Container",
-        "description": "In the forest, above the bunker.",
-        "screenshot": "screenshots/gta6-scoop-container-191.webp"
     },
     {
         "id": "yellow-loot-box-603",
