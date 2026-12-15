@@ -177,6 +177,7 @@ test("progress moves to another device through a progress link", async ({ browse
   await a.goto("./?id=hidden-package-001");
   await a.locator(".found-btn").click();
   await expect(a.locator(".found-btn")).toHaveText("Found");
+  await a.getByRole("button", { name: "Options" }).click();
   await a.getByRole("button", { name: "Share progress" }).click();
   const link = await a.evaluate(() => navigator.clipboard.readText());
   expect(link).toMatch(/\?progress=[a-z0-9]{6}\.[a-z0-9]+\.[A-Za-z0-9_-]+$/);
@@ -246,25 +247,29 @@ test("pressing / jumps to the search box", async ({ page, isMobile }) => {
   await expect(page.locator("#q")).toHaveValue(""); // the "/" itself is not typed
 });
 
-test("a category group collapses from its heading, and Show all / Hide all sit outside the toggle", async ({
-  page,
-}) => {
+test("category groups are tabs, each with a switch that shows or hides the whole group", async ({ page }) => {
   await page.goto("./");
   await mapReady(page);
   if ((await page.locator("body").getAttribute("class"))?.includes("closed"))
     await page.locator(".ctl-filters").click();
-  const toggle = page.getByRole("button", { name: "Collectibles" });
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const collectibles = page.getByRole("tab", { name: /^Collectibles/ });
+  await expect(collectibles).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".kind", { hasText: "Hidden packages" })).toBeVisible();
-  // The chevron points down while open (a leftover <details> rule once rotated it).
-  await expect(toggle.locator(".chev")).toHaveCSS("transform", "none");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  // The arrow keys move to the next tab and show its panel.
+  await collectibles.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: /^Activities/ })).toBeFocused();
   await expect(page.locator(".kind", { hasText: "Hidden packages" })).toBeHidden();
-  // Show all / Hide all still work while the group is collapsed, and don't toggle it.
-  await page.locator(".group", { has: toggle }).getByRole("button", { name: "Hide all" }).click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".kind", { hasText: "Races" })).toBeVisible();
+  // The switch hides the whole group, then shows it again.
+  const all = page.getByRole("tabpanel").getByRole("checkbox", { name: "Show all" });
+  await expect(all).toBeChecked();
+  await all.click();
+  await expect(all).not.toBeChecked();
   await expect(page).toHaveURL(/kinds=/);
+  await expect(page.getByRole("tabpanel")).toContainText(/^0 of \d+ shown/);
+  await all.click();
+  await expect(all).toBeChecked();
 });
 
 test("Next nearby jumps to the closest unfound location of the same category", async ({ page }) => {

@@ -29,8 +29,8 @@ export function Panel() {
       </header>
       <MapOptions />
       <div id="scroll">
-        <InView />
         <CategoryList />
+        <InView />
       </div>
       <PanelFooter />
     </aside>

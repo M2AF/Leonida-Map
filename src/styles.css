@@ -311,7 +311,7 @@ body.closed #side {
 #scroll {
   flex: 1;
   overflow: auto;
-  padding: 4px 10px 12px;
+  padding: 0 10px 12px; /* none on top: the sticky tabs sit flush, so rows never show above them */
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
@@ -330,20 +330,17 @@ summary.group-head {
 .group-head::-webkit-details-marker {
   display: none;
 }
-summary.group-head:hover,
-.group-head:has(.group-toggle:hover) {
+summary.group-head:hover {
   background: rgba(245, 239, 230, 0.04);
 }
 .group-head .chev {
   color: var(--haze);
   transition: transform 0.15s;
 }
-details.group:not([open]) .chev,
-.group-toggle[aria-expanded="false"] .chev {
+details.group:not([open]) .chev {
   transform: rotate(-90deg);
 }
-[dir="rtl"] details.group:not([open]) .chev,
-[dir="rtl"] .group-toggle[aria-expanded="false"] .chev {
+[dir="rtl"] details.group:not([open]) .chev {
   transform: rotate(90deg);
 }
 .group-head h2 {
@@ -353,29 +350,6 @@ details.group:not([open]) .chev,
   font-weight: 650;
   font-stretch: var(--wide);
   color: var(--sand);
-}
-.group-head button {
-  background: none;
-  border: 0;
-  min-height: 24px; /* WCAG 2.2 minimum target size */
-  padding: 2px 4px;
-  cursor: pointer;
-  color: var(--haze);
-  font-size: 12.5px;
-}
-.group-head button:hover {
-  color: var(--bone);
-}
-/* The group name is the toggle: it looks like the heading, and the whole name and chevron are the target. */
-.group-head .group-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-align: start;
 }
 .kind {
   position: relative; /* keeps its hidden checkbox inside the scrolling list: focusing it must not scroll the page */
@@ -435,7 +409,7 @@ details.group:not([open]) .chev,
   color: var(--gulf);
   border-color: var(--bone);
 }
-#side footer .lang {
+.more-menu .lang {
   padding: 7px 8px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -444,10 +418,17 @@ details.group:not([open]) .chev,
   font: inherit;
   font-size: 16px; /* under 16px iOS zooms the page when it opens */
 }
-#side footer .license {
-  margin-inline-start: auto;
+.more-menu .links {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 4px 0;
+  font-size: 12.5px;
+}
+.more-menu .links a {
   color: var(--haze);
-  font-size: 12px;
+}
+.more-menu .links a:hover {
+  color: var(--bone);
 }
 /* A pill in the map's sand tone, so it doesn't compete with "Embed map". */
 #side footer .sponsor {
@@ -842,9 +823,10 @@ dialog .row input[type="checkbox"] {
     display: inline-flex;
     align-items: center;
   }
-  .group-head button {
-    min-height: 40px;
-    padding: 0 8px;
+  .tool,
+  .menu .item,
+  .tabs [role="tab"] {
+    min-height: 44px;
   }
   .kind {
     min-height: 44px;
@@ -927,13 +909,204 @@ dialog .row input[type="checkbox"] {
   }
 }
 
-/* "Share progress" sits with the chips but is a button, not a toggle. */
-.chip.share-progress {
+/* Options and ⋯: quiet buttons on the base map line that open native popovers. */
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
   background: none;
+  color: var(--haze);
+  cursor: pointer;
+  font-size: 13px;
+}
+.tool:hover {
+  color: var(--bone);
+  border-color: var(--haze);
+}
+.tool em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(63, 224, 208, 0.18);
+  color: var(--teal);
+}
+.tool.more {
+  margin-inline-start: auto;
+  font-size: 16px;
+  line-height: 1;
+}
+.menu {
+  width: 232px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(63, 224, 208, 0.3);
+  background: #142640;
+  color: var(--bone);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  font-size: 13.5px;
+}
+.menu:popover-open {
+  display: grid;
+  gap: 2px;
+}
+/* Beside the button that opened it, where anchor positioning is supported; the browser's centred
+   default elsewhere, which still works. */
+@supports (position-area: block-end) {
+  [popovertarget="options-menu"] {
+    anchor-name: --options;
+  }
+  [popovertarget="more-menu"] {
+    anchor-name: --more;
+  }
+  .menu {
+    inset: auto;
+    margin: 6px 0 0;
+    position-anchor: --options;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block;
+  }
+  .more-menu {
+    position-anchor: --more;
+    position-area: block-end span-inline-start;
+  }
+}
+.menu .item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.menu .item:hover {
+  background: rgba(245, 239, 230, 0.06);
+}
+.menu input {
+  margin: 0;
+  accent-color: var(--teal);
+}
+.menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.more-menu {
+  gap: 6px;
+}
+
+/* Category groups as tabs. The bar under each name is how much of the group is found. */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  margin: 0 -10px;
+  padding: 2px 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--gulf);
+  border-bottom: 1px solid var(--line);
+}
+.tabs [role="tab"] {
+  flex: none;
+  display: grid;
+  gap: 5px;
+  padding: 9px 8px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--haze);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs [role="tab"]:hover {
   color: var(--bone);
 }
-.chip.share-progress:hover {
-  border-color: var(--haze);
+.tabs [aria-selected="true"] {
+  color: var(--sand);
+  border-color: var(--sand);
+  font-weight: 600;
+}
+.meter {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(245, 239, 230, 0.12);
+  overflow: hidden;
+}
+.meter b {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--teal);
+  transition: width 0.3s;
+}
+.group > .group-head {
+  justify-content: space-between;
+  margin: 6px 0 2px;
+  color: var(--haze);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+/* A checkbox drawn as a switch; half way when only some of the group is shown. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  border-radius: 99px;
+  background: rgba(245, 239, 230, 0.14);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--haze);
+  transition: inset-inline-start 0.15s;
+}
+.switch:checked {
+  background: var(--teal);
+}
+.switch:checked::after {
+  inset-inline-start: 17px;
+  background: var(--gulf);
+}
+.switch:indeterminate {
+  background: rgba(63, 224, 208, 0.35);
+}
+.switch:indeterminate::after {
+  inset-inline-start: 10px;
+  background: var(--bone);
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after,
+  .meter b {
+    transition: none;
+  }
 }
 
 /* Touch screens: no hover, no right-click, so the coordinate and report hint would only cover the map. */

@@ -5,11 +5,20 @@ import { Sponsor } from "./Sponsor";
 import { For } from "solid-js";
 import { lang, LANGS, setLang, t, type Lang } from "../i18n";
 
+/** The panel's foot: only the sponsor link stays in sight; the rest lives in the ⋯ menu. */
 export function PanelFooter() {
-  const app = useApp();
   return (
     <footer>
       <Sponsor />
+    </footer>
+  );
+}
+
+/** The ⋯ menu's contents: sharing, language and the links that used to fill the footer. */
+export function MoreMenu() {
+  const app = useApp();
+  return (
+    <>
       <button class="btn primary" type="button" onClick={() => app.setEmbedOpen(true)}>
         {t("embedMap")}
       </button>
@@ -25,12 +34,12 @@ export function PanelFooter() {
       >
         <For each={Object.entries(LANGS)}>{([code, name]) => <option value={code}>{name}</option>}</For>
       </select>
-      <a class="license" href={`${BASE}browse/`}>
-        {t("browse")}
-      </a>
-      <a class="license" href={LICENSE_URL} target="_blank" rel="noopener">
-        CC BY 4.0
-      </a>
-    </footer>
+      <div class="links">
+        <a href={`${BASE}browse/`}>{t("browse")}</a>
+        <a href={LICENSE_URL} target="_blank" rel="noopener">
+          CC BY 4.0
+        </a>
+      </div>
+    </>
   );
 }

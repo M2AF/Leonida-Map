@@ -3,19 +3,25 @@ import type { Style } from "../url";
 import { useApp } from "../state";
 import { copy } from "../copy";
 import { t } from "../i18n";
+import { MoreMenu } from "./PanelFooter";
 
 const STYLES: { value: Style; label: () => string }[] = [
   { value: "night", label: () => t("night") },
   { value: "day", label: () => t("day") },
 ];
 
-/** Base map switch plus the district and found toggles. */
+/**
+ * One line under the search: the base map switch, the district chip when one is picked, and two menus.
+ * Options holds the toggles (its badge counts the ones hiding pins); ⋯ holds embed, link and language.
+ * Both are native popovers: Escape and a click outside close them, and focus returns to the button.
+ */
 export function MapOptions() {
   const app = useApp();
   const progress = (name: string) => {
     const p = app.districtProgress(name);
     return t("districtProgress", { got: p.got, total: p.total });
   };
+  const hiding = () => Number(app.hideFound()) + Number(app.hideUltimate());
   return (
     <div class="bar">
       <div class="seg" role="radiogroup" aria-label={t("baseMap")}>
@@ -34,6 +40,13 @@ export function MapOptions() {
           )}
         </For>
       </div>
+      <button class="tool" type="button" popovertarget="options-menu">
+        {t("options")}
+        <Show when={hiding()}>{(n) => <em>{n()}</em>}</Show>
+      </button>
+      <button class="tool more" type="button" popovertarget="more-menu" aria-label={t("more")}>
+        <span aria-hidden="true">⋯</span>
+      </button>
       <Show when={app.district()}>
         {(name) => (
           <button
@@ -46,24 +59,35 @@ export function MapOptions() {
           </button>
         )}
       </Show>
-      <Chip label={t("districts")} name="labels" checked={app.labels()} onChange={app.setLabels} />
-      <Chip label={t("hideFound")} name="hidefound" checked={app.hideFound()} onChange={app.setHideFound} />
-      <Chip label={t("standardEdition")} name="edition" checked={app.hideUltimate()} onChange={app.setHideUltimate} />
-      <button
-        class="chip share-progress"
-        type="button"
-        title={t("shareProgressTitle")}
-        onClick={(e) => void copy(app.progressLink(), e.currentTarget)}
-      >
-        {t("shareProgress")}
-      </button>
+      <div class="menu" id="options-menu" popover>
+        <Check label={t("districts")} name="labels" checked={app.labels()} onChange={app.setLabels} />
+        <Check label={t("hideFound")} name="hidefound" checked={app.hideFound()} onChange={app.setHideFound} />
+        <Check
+          label={t("standardEdition")}
+          name="edition"
+          checked={app.hideUltimate()}
+          onChange={app.setHideUltimate}
+        />
+        <hr />
+        <button
+          class="item"
+          type="button"
+          title={t("shareProgressTitle")}
+          onClick={(e) => void copy(app.progressLink(), e.currentTarget)}
+        >
+          {t("shareProgress")}
+        </button>
+      </div>
+      <div class="menu more-menu" id="more-menu" popover>
+        <MoreMenu />
+      </div>
     </div>
   );
 }
 
-function Chip(props: { label: string; name: string; checked: boolean; onChange: (on: boolean) => void }) {
+function Check(props: { label: string; name: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label class="chip">
+    <label class="item">
       <input
         type="checkbox"
         name={props.name}

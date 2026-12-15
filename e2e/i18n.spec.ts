@@ -63,6 +63,7 @@ test("the language menu switches and reloads", async ({ page }) => {
   await page.goto("./?lang=ru");
   await mapReady(page);
   await openPanel(page);
+  await page.locator("[popovertarget=more-menu]").click();
   await page.locator("select.lang").selectOption("de");
   await mapReady(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
