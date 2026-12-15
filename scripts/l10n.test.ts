@@ -94,6 +94,8 @@ describe("review", () => {
       "names not kept: Ocean, View",
     ]);
     expect(review("On the roof.", "On the roof.", "ru").warnings).toEqual(["no Cyrillic: left in English?"]);
+    expect(review("On the roof.", "On the roof.", "ar").warnings).toEqual(["no Arabic script: left in English?"]);
+    expect(review("On the roof of Vice Regal.", "على سطح Vice Regal.", "ar").warnings).toEqual([]);
   });
   it("calls an empty translation an error", () => {
     expect(review("On the roof.", " ", "ru").errors).toEqual(["empty translation"]);

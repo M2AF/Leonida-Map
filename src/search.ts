@@ -19,14 +19,21 @@ export type Searchable = {
 /**
  * Lowercase, accents removed, punctuation to spaces: "Señora's" and "senoras" match. Cyrillic stays,
  * with ё and й folded into е and и the same way (their marks are accents too), so "ёлка" finds "елка".
+ * Polish ł, which has no decomposed form, becomes l. Arabic stays too, without its vowel marks and
+ * tatweel, with the hamza forms of alif (أ إ آ) as plain ا, ؤ and ئ as و and ي, ة as ه and ى as ي,
+ * the spellings people type interchangeably; Arabic-Indic digits become 0-9.
  */
 export const normalize = (s: string) =>
   s
     .replace(/ß/g, "ss")
+    .replace(/ł/gi, "l")
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\p{M}\u0640]/gu, "") // combining marks (accents, Arabic vowel marks) and tatweel
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
     .toLowerCase()
-    .replace(/[^a-z0-9а-я]+/g, " ")
+    .replace(/[^a-z0-9а-я\u0621-\u064a]+/g, " ")
     .trim();
 
 type Entry<T> = { it: T; name: string; text: string };

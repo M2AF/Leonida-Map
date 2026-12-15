@@ -44,7 +44,7 @@ function InViewRow(props: { item: Item }) {
       <button type="button" onClick={() => app.focus(props.item.id)}>
         <img src={app.map()?.itemIcon(props.item)} alt="" />
         <span>
-          {props.item.label}
+          <bdi>{props.item.label}</bdi>
           <small>
             {props.item.l10n?.type ?? (props.item.type || app.data.catBy[props.item.kind].name)}
             {done() ? t("foundSuffix") : ""}

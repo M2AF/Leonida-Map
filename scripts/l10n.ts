@@ -160,6 +160,11 @@ export function serialize(l10n: L10n): string {
 }
 
 const NUMBERS = /\d[\d,.]*/g;
+/** Languages not written in Latin letters: a translation with none of their script was likely left in English. */
+const SCRIPTS: Record<string, [RegExp, string]> = {
+  ru: [/[а-яё]/i, "Cyrillic"],
+  ar: [/[\u0600-\u06ff]/, "Arabic script"],
+};
 /** A capitalised word inside a sentence, or a word with a capital after its first letter: likely a name. */
 const NAME_WORDS = /(?<=[a-z,;:)] )[A-Z][\w'’.-]*[\w]|\b[A-Za-z]*[a-z][A-Z][\w'’-]*/g;
 
@@ -182,7 +187,8 @@ export function review(en: string, tr: string, lang: string): { errors: string[]
     (w) => !tr.includes(w),
   );
   if (names.length) warnings.push(`names not kept: ${names.join(", ")}`);
-  if (lang === "ru" && !/[а-яё]/i.test(tr)) warnings.push("no Cyrillic: left in English?");
+  const script = SCRIPTS[lang];
+  if (script && !script[0].test(tr)) warnings.push(`no ${script[1]}: left in English?`);
   return { errors, warnings };
 }
 
@@ -226,7 +232,7 @@ export function check(src: Source, l10n: L10n, lang: string) {
   };
 }
 
-const LANG = /^[a-z]{2}$/;
+const LANG = /^[a-z]{2}(-[A-Z]{2})?$/;
 const l10nPath = (lang: string) => join("public/data", `l10n-${lang}.json`);
 const readL10n = (lang: string): L10n =>
   existsSync(l10nPath(lang)) ? (JSON.parse(readFileSync(l10nPath(lang), "utf8")) as L10n) : {};

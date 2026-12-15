@@ -154,7 +154,7 @@ export function Search() {
                       <img src={o.icon} alt="" />
                     </Show>
                     <span>
-                      {o.label}
+                      <bdi>{o.label}</bdi>
                       <small>{o.detail}</small>
                     </span>
                   </div>

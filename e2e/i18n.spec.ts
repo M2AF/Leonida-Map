@@ -13,6 +13,10 @@ for (const [lang, filters, name] of [
   ["fr", "Filtres", "Coffre à butin jaune (toit de la station-service)"],
   ["de", "Filter", "Gelbe Beutekiste (Tankstellendach)"],
   ["es", "Filtros", "Caja de botín amarilla (tejado de la gasolinera)"],
+  ["pt", "Filtros", "Caixa de saque amarela (telhado da bomba de gasolina)"],
+  ["pt-BR", "Filtros", "Caixa de saque amarela (telhado do posto de gasolina)"],
+  ["pl", "Filtry", "Żółta skrzynka z łupem (dach stacji benzynowej)"],
+  ["ar", "عوامل التصفية", "صندوق غنائم أصفر (سطح محطة الوقود)"],
 ] as const)
   test(`?lang=${lang} shows the interface and the data in that language`, async ({ page }) => {
     await page.goto(`./?lang=${lang}&id=yellow-loot-box-9115`);
@@ -63,4 +67,44 @@ test("the language menu switches and reloads", async ({ page }) => {
   await mapReady(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.locator(".ctl-filters")).toContainText("Filter");
+});
+
+test("?lang=ar reads right to left: the panel and the controls swap sides", async ({ page }) => {
+  await page.goto("./?lang=ar");
+  await mapReady(page);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".maplibregl-ctrl-top-right .ctl-filters")).toHaveCount(1);
+  await expect(page.locator(".maplibregl-ctrl-bottom-left .maplibregl-ctrl-zoom-in")).toHaveCount(1);
+  await openPanel(page);
+  const box = (await page.locator("#side").boundingBox())!;
+  const width = page.viewportSize()!.width;
+  expect(width - (box.x + box.width)).toBeLessThan(16);
+});
+
+test("other languages read left to right", async ({ page }) => {
+  await page.goto("./?lang=pl");
+  await mapReady(page);
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator(".maplibregl-ctrl-top-left .ctl-filters")).toHaveCount(1);
+});
+
+test("search works in Arabic and in English on the Arabic map", async ({ page }) => {
+  await page.goto("./?lang=ar");
+  await mapReady(page);
+  await openPanel(page);
+  const q = page.locator("#q");
+  const firstCategory = page.locator("#results [role=group][aria-label=الفئات] [role=option]").first();
+  await q.fill("خزنات");
+  await expect(firstCategory).toContainText("الخزنات");
+  await q.fill("safes");
+  await expect(firstCategory).toContainText("الخزنات");
+});
+
+test("an embed's ?lang= doesn't change the language the full map opens in", async ({ page }) => {
+  await page.goto("./?embed=1&lang=ar");
+  await mapReady(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await page.goto("./");
+  await mapReady(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });

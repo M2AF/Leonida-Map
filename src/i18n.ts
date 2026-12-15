@@ -6,19 +6,38 @@ import { ru } from "./i18n/ru.ts";
 import { fr } from "./i18n/fr.ts";
 import { de } from "./i18n/de.ts";
 import { es } from "./i18n/es.ts";
+import { pt } from "./i18n/pt.ts";
+import { ptBR } from "./i18n/pt-BR.ts";
+import { pl } from "./i18n/pl.ts";
+import { ar } from "./i18n/ar.ts";
 
-export const LANGS = { en: "English", ru: "Русский", fr: "Français", de: "Deutsch", es: "Español" } as const;
+export const LANGS = {
+  en: "English",
+  ru: "Русский",
+  fr: "Français",
+  de: "Deutsch",
+  es: "Español",
+  pt: "Português (Portugal)",
+  "pt-BR": "Português (Brasil)",
+  pl: "Polski",
+  ar: "العربية",
+} as const;
 export type Lang = keyof typeof LANGS;
-const DICTS: Record<Lang, Dict> = { en, ru, fr, de, es };
+const DICTS: Record<Lang, Dict> = { en, ru, fr, de, es, pt, "pt-BR": ptBR, pl, ar };
 const STORE_KEY = "lang";
 
 const isLang = (s: string | null | undefined): s is Lang => !!s && Object.hasOwn(LANGS, s);
 
-/** The first known language among the URL's, the stored one and the browser's ("ru-RU" counts as ru). */
+/**
+ * The first known language among the URL's, the stored one and the browser's. A browser language
+ * matches a regional variant we have ("pt-BR"), else its base ("ru-RU" counts as ru, "pt-PT" as pt).
+ */
 export function pickLang(param: string | null, stored: string | null, preferred: readonly string[]): Lang {
   if (isLang(param)) return param;
   if (isLang(stored)) return stored;
   for (const l of preferred) {
+    const variant = Object.keys(LANGS).find((k) => k.toLowerCase() === l.toLowerCase());
+    if (isLang(variant)) return variant;
     const base = l.slice(0, 2).toLowerCase();
     if (isLang(base)) return base;
   }
@@ -33,8 +52,11 @@ function detect(): Lang {
   } catch {
     /* private mode */
   }
-  const param = new URLSearchParams(location.search).get("lang");
-  if (isLang(param) && param !== stored) remember(param);
+  const params = new URLSearchParams(location.search);
+  const param = params.get("lang");
+  // An embed's ?lang= is the embedding site's choice, not the viewer's: it must not change the
+  // language the map opens in when they visit it directly.
+  if (isLang(param) && param !== stored && !params.has("embed")) remember(param);
   return pickLang(param, stored, navigator.languages ?? [navigator.language]);
 }
 
@@ -47,6 +69,10 @@ function remember(l: Lang) {
 }
 
 export const lang: Lang = detect();
+
+/** Writing direction of a language; Arabic reads right to left, and the whole layout mirrors with it. */
+export const dirOf = (l: Lang): "rtl" | "ltr" => (l === "ar" ? "rtl" : "ltr");
+export const dir = dirOf(lang);
 
 /** Fills {name} placeholders. */
 export function format(template: string, vars?: Record<string, string | number>) {

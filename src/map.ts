@@ -1,6 +1,7 @@
 // The map itself: MapLibre GL, drawn on the GPU and driven imperatively. The Solid UI talks to it
 // through the controller createMap() returns; nothing in here knows about Solid.
 import {
+  AttributionControl,
   GeoJSONSource,
   LngLat,
   LngLatBounds,
@@ -25,7 +26,7 @@ import type { Filters, View } from "./url";
 import { copy } from "./copy";
 import { LICENSE_URL, REPO_URL } from "./repo";
 import { splitFacts } from "./facts";
-import { t } from "./i18n";
+import { dir, t } from "./i18n";
 import { lngLatToUnits, TILES, tilePath, toLeafletZoom, toMapZoom, unitsToLngLat } from "./coords";
 import {
   districtAt,
@@ -53,10 +54,15 @@ export type MapOptions = {
   openPanel(): void;
   /** A district outline or name was clicked. */
   onDistrict(name: string): void;
-  /** Room the panel takes on the left, so fitted views centre in the space beside it. */
+  /** Room the panel takes on its side (left, or right in a right-to-left language), so fitted views centre in the space beside it. */
   panelWidth(): number;
 };
 export type MapController = Awaited<ReturnType<typeof createMap>>;
+
+// Right to left, the panel sits on the right and the map's controls swap sides with it.
+const panelSide = dir === "rtl" ? "right" : "left";
+const mirror = (p: ControlPosition) =>
+  dir === "rtl" ? (p.replace(/left|right/, (s) => (s === "left" ? "right" : "left")) as ControlPosition) : p;
 
 const esc = (s: string | null | undefined) =>
   (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -460,7 +466,10 @@ export async function createMap(o: MapOptions) {
     style,
     ...(o.view
       ? { center: lngLat(o.view.x, o.view.y), zoom: toMapZoom(o.view.zoom) }
-      : { bounds: firstBounds, fitBoundsOptions: { padding: { left: o.panelWidth(), top: 0, right: 0, bottom: 0 } } }),
+      : {
+          bounds: firstBounds,
+          fitBoundsOptions: { padding: { left: 0, right: 0, [panelSide]: o.panelWidth(), top: 0, bottom: 0 } },
+        }),
     minZoom: toMapZoom(-1),
     maxZoom: toMapZoom(7),
     renderWorldCopies: false,
@@ -468,7 +477,7 @@ export async function createMap(o: MapOptions) {
     pitchWithRotate: false,
     touchPitch: false,
     maxPitch: 0,
-    attributionControl: { compact: false },
+    attributionControl: false, // added below, on the side away from the panel
     transformRequest: (url) => {
       const m = /\/gtatile\/(\w+)\/(\d+)\/(\d+)\/(\d+)$/.exec(url);
       return m ? { url: new URL(tilePath(m[1], +m[2], +m[3], +m[4]), BASE).href } : undefined;
@@ -499,7 +508,8 @@ export async function createMap(o: MapOptions) {
   });
   await new Promise((resolve) => map.once("load", resolve));
 
-  const control = (el: HTMLElement, position: ControlPosition) => {
+  const control = (el: HTMLElement, at: ControlPosition) => {
+    const position = mirror(at);
     const box = document.createElement("div");
     box.className = "maplibregl-ctrl";
     box.append(el);
@@ -513,7 +523,8 @@ export async function createMap(o: MapOptions) {
     esc(t("filters"));
   filtersBtn.onclick = () => o.openPanel();
   control(filtersBtn, "top-left");
-  map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+  map.addControl(new AttributionControl({ compact: false }), mirror("bottom-right"));
+  map.addControl(new NavigationControl({ showCompass: false }), mirror("bottom-right"));
 
   // --- Popups --------------------------------------------------------------------------------
   // One popup at a time, and a ring on the selected pin so it is easy to find again after panning.
@@ -530,9 +541,10 @@ export async function createMap(o: MapOptions) {
         m = o.el.getBoundingClientRect();
       if (!r) return;
       const phone = innerWidth < 800,
-        left = m.left + (phone ? 16 : Math.max(16, o.panelWidth() + 12)),
+        panel = phone ? 16 : Math.max(16, o.panelWidth() + 12),
+        left = m.left + (panelSide === "left" ? panel : 16),
         top = m.top + (phone ? 16 : 20),
-        right = m.right - 16,
+        right = m.right - (panelSide === "right" ? panel : 16),
         bottom = m.bottom - 16;
       const dx = r.left < left ? r.left - left : r.right > right ? r.right - right : 0;
       const dy = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
@@ -566,9 +578,9 @@ export async function createMap(o: MapOptions) {
     const { text, facts } = splitFacts(it.description);
     const prose = it.l10n?.description ?? text;
     return (
-      (prose ? `<p>${esc(prose)}</p>` : "") +
+      (prose ? `<p dir="auto">${esc(prose)}</p>` : "") +
       (facts.length
-        ? `<dl class="pop-facts">${facts.map(([k, v]) => `<dt>${esc(o.data.factLabel(k))}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
+        ? `<dl class="pop-facts">${facts.map(([k, v]) => `<dt>${esc(o.data.factLabel(k))}</dt><dd><bdi>${esc(v)}</bdi></dd>`).join("")}</dl>`
         : "")
     );
   }
@@ -580,14 +592,14 @@ export async function createMap(o: MapOptions) {
     el.innerHTML = `
       ${it.screenshot ? `<a class="pop-shot" href="${esc(it.screenshot)}" target="_blank" rel="noopener"><img src="${esc(it.screenshot)}" alt="${esc(t("screenshotOf", { name: it.name }))}" loading="lazy"></a>` : ""}
       <div class="pop-body">
-        <div class="pop-kind"><img src="${itemIcon(it)}" alt="">${esc(it.l10n?.type ?? (it.type || c.name))}</div>
-        <h3>${esc(it.label)}</h3>
-        ${it.label !== it.name ? `<p class="pop-orig" lang="en">${esc(it.name)}</p>` : ""}
+        <div class="pop-kind"><img src="${itemIcon(it)}" alt=""><bdi>${esc(it.l10n?.type ?? (it.type || c.name))}</bdi></div>
+        <h3><bdi>${esc(it.label)}</bdi></h3>
+        ${it.label !== it.name ? `<p class="pop-orig" lang="en" dir="ltr">${esc(it.name)}</p>` : ""}
         ${it.edition === "ultimate" ? `<p class="pop-edition">${esc(t("ultimateOnly"))}</p>` : ""}
         ${describe(it)}
-        ${it.area || it.district ? `<p class="muted">${esc(it.area || it.district)}</p>` : ""}
-        ${it.real_life ? `<p><span class="muted">${esc(t("realLife"))}</span> <a href="${esc(realWorldMapUrl(it.real_life, it.real_life_lat, it.real_life_lng))}" target="_blank" rel="noopener">${esc(it.real_life)}</a>${it.real_life_street_view_pano ? ` (<a href="${esc(streetViewUrl(it.real_life_street_view_pano))}" target="_blank" rel="noopener">${esc(t("streetView"))}</a>)` : ""}</p>` : ""}
-        ${it.service ? `<p><span class="muted">${esc(t("service"))}</span> ${esc(it.service)}</p>` : ""}
+        ${it.area || it.district ? `<p class="muted"><bdi>${esc(it.area || it.district)}</bdi></p>` : ""}
+        ${it.real_life ? `<p><span class="muted">${esc(t("realLife"))}</span> <a href="${esc(realWorldMapUrl(it.real_life, it.real_life_lat, it.real_life_lng))}" target="_blank" rel="noopener"><bdi>${esc(it.real_life)}</bdi></a>${it.real_life_street_view_pano ? ` (<a href="${esc(streetViewUrl(it.real_life_street_view_pano))}" target="_blank" rel="noopener">${esc(t("streetView"))}</a>)` : ""}</p>` : ""}
+        ${it.service ? `<p><span class="muted">${esc(t("service"))}</span> <bdi>${esc(it.service)}</bdi></p>` : ""}
         <div class="pop-actions">
           ${c.pinnable ? '<button type="button" class="btn found-btn"></button>' : ""}
           <button type="button" class="btn" data-copy>${esc(t("copyLink"))}</button>
@@ -671,7 +683,11 @@ export async function createMap(o: MapOptions) {
     setHoverDistrict(layer?.startsWith("district") ? String(f!.properties.name) : undefined);
     if (layer === "pins") {
       const it = byId.get(String(f!.properties.id))!;
-      tip.setOffset(28).setLngLat(at.get(it.id)!).setHTML(esc(it.label)).addTo(map);
+      tip
+        .setOffset(28)
+        .setLngLat(at.get(it.id)!)
+        .setHTML(`<bdi>${esc(it.label)}</bdi>`)
+        .addTo(map);
     } else if (layer === "clusters") {
       tip
         .setOffset(18)
@@ -819,9 +835,10 @@ export async function createMap(o: MapOptions) {
   render();
 
   const fitPadding = (extra = 0) => ({
-    left: o.panelWidth() + extra,
-    top: extra,
+    left: extra,
     right: extra,
+    [panelSide]: o.panelWidth() + extra,
+    top: extra,
     bottom: extra,
   });
   const controller = {

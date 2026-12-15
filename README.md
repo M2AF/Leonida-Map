@@ -9,8 +9,13 @@ in your own map, app or tool.
 
 No ads and no paywall. If the map helps you, you can [buy me a coffee](https://buymeacoffee.com/fbritoferreira) to cover hosting.
 
+The map, its categories, location names and descriptions are in English, Russian, French, German, Spanish, Portuguese
+(Portugal and Brazil), Polish and Arabic. It opens in the browser's language, the footer switches it, and `?lang=ar`
+links to one. Arabic reads right to left, so the whole layout mirrors. Proper names (vehicles, shops, districts) stay
+as the game has them. See [docs/i18n.md](docs/i18n.md).
+
 Search matches every word you type against a location's name, type, category, district, area, real-world
-counterpart and description, ignoring case and accents (and, when nothing matches as typed, allowing a typo or two), so "ritz" finds the hotels based on Ritz-Carlton buildings and
+counterpart and description, in the map's language and in English, ignoring case and accents (and, when nothing matches as typed, allowing a typo or two), so "ritz" finds the hotels based on Ritz-Carlton buildings and
 "card key lento" finds the cards in Key Lento. Results come in three groups: districts, categories (such as "WAiNK
 scans") and locations. Press `/` anywhere to jump to the box. Up and down move through the results, Enter picks one and Escape clears the box. Picking a category
 shows only that category. Picking a district, or clicking one on the map, shows only the locations inside it; the
@@ -157,6 +162,7 @@ yourself:
 | `labels`    | `labels=0`              | Hide district names                                                                                                                                                  |
 | `hidefound` | `hidefound=1`           | Hide collectibles the viewer has marked as found                                                                                                                     |
 | `edition`   | `edition=standard`      | Hide what only the Ultimate Edition has (its shops, garages, gang and vehicles)                                                                                      |
+| `lang`      | `lang=pt-BR`            | Language: `en`, `ru`, `fr`, `de`, `es`, `pt`, `pt-BR`, `pl` or `ar` (right to left). Defaults to the viewer's language                                               |
 
 Keep the credit in the corner of the map visible; CC BY 4.0 requires it.
 
@@ -245,9 +251,12 @@ src/               the map app (Solid 2 + MapLibre GL JS)
   state.ts         shared state: URL-backed filters, found progress, panel
   url.ts           reading and writing the query string
   data.ts          loading the data and picking each location's pin
+  i18n.ts, i18n/   interface language and its strings, one file per language
+  l10n.ts          applying a map data translation (public/data/l10n-<lang>.json)
   components/      the panel UI, one small component per file
-scripts/           build-districts.ts, validate-data.ts, export-mobile.ts (run by pnpm build); build-pmtiles.ts
+scripts/           build-districts.ts, validate-data.ts, export-mobile.ts (run by pnpm build); build-pmtiles.ts; l10n.ts
 docs/mobile.md     using the map in a mobile app
+docs/i18n.md       languages, right to left, and keeping a translation current
 .github/workflows/ Pages deploy with PR previews, the CLA check, and the PMTiles release (tiles.yml)
 ```
 

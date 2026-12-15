@@ -119,6 +119,12 @@ describe("search in a translated map", () => {
     expect(normalize("Жёлтый, ящик!")).toBe("желтыи ящик");
     expect(normalize("Straße")).toBe("strasse");
   });
+  it("folds Polish ł and the Arabic spellings people type interchangeably", () => {
+    expect(normalize("Łódź, Żółć")).toBe("lodz zolc");
+    expect(normalize("أَسْلِحَة إطلاق")).toBe("اسلحه اطلاق");
+    expect(normalize("مستشفى مسؤول ٣٥")).toBe("مستشفي مسوول 35");
+    expect(normalize("صراف آلي (Bank of Liberty)")).toBe("صراف الي bank of liberty");
+  });
   it("finds by the translated name, the original name and the translated description", () => {
     expect(q("желтый ящик").items.map((i) => i.id)).toEqual(["loot-001"]);
     expect(q("yellow loot").items.map((i) => i.id)).toEqual(["loot-001"]);
