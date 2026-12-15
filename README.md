@@ -61,7 +61,7 @@ carries it to another device: opening the link asks whether to replace that devi
 holds one bit per trackable location in data order, plus how many it covers and a checksum of those, so it keeps
 working after a data sync adds locations (they start unfound); if earlier entries changed, it is reported as outdated
 instead of marking the wrong locations (`src/progress.ts`). There are no accounts and
-nothing is sent to a server. The live site counts visits with Google Analytics (GA4, [`public/ga.js`](public/ga.js));
+nothing is sent to a server. The live site counts visits with Google Analytics (GA4 through Google Tag Manager, [`public/ga.js`](public/ga.js));
 previews, local builds and forks do not load it.
 
 ## Use the data
