@@ -11,6 +11,8 @@ export const ru: Dict = {
   shownOf: "Показано {on} из {total}",
   showAll: "Показать все",
   hideAll: "Скрыть все",
+  all: "Все",
+  only: "Только",
   countOf: "{got} из {total}",
   inView: "На экране",
   inViewHint: "{limit} ближайших к центру из {total}. Приблизьте карту, чтобы сузить список.",

@@ -247,29 +247,81 @@ test("pressing / jumps to the search box", async ({ page, isMobile }) => {
   await expect(page.locator("#q")).toHaveValue(""); // the "/" itself is not typed
 });
 
+const openPanel = async (page: Page) => {
+  if ((await page.locator("body").getAttribute("class"))?.includes("closed"))
+    await page.locator(".ctl-filters").click();
+};
+const shown = (page: Page) => page.locator(".qa-count");
+
 test("category groups are tabs, each with a switch that shows or hides the whole group", async ({ page }) => {
   await page.goto("./");
   await mapReady(page);
-  if ((await page.locator("body").getAttribute("class"))?.includes("closed"))
-    await page.locator(".ctl-filters").click();
-  const collectibles = page.getByRole("tab", { name: /^Collectibles/ });
-  await expect(collectibles).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(".kind", { hasText: "Hidden packages" })).toBeVisible();
-  // The arrow keys move to the next tab and show its panel.
-  await collectibles.focus();
+  await openPanel(page);
+  // A first visit starts on All, every group folded and every category off.
+  const all = page.getByRole("tab", { name: "All", exact: true });
+  await expect(all).toHaveAttribute("aria-selected", "true");
+  await expect(shown(page)).toHaveText(/^0 of /);
+  const packages = page.locator(".kind", { hasText: "Hidden packages" });
+  await expect(packages).toBeHidden();
+  await page.locator("summary", { hasText: "Collectibles" }).click();
+  await expect(packages).toBeVisible();
+  // The arrow keys move to the next tab and show only its group.
+  await all.focus();
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: /^Activities/ })).toBeFocused();
-  await expect(page.locator(".kind", { hasText: "Hidden packages" })).toBeHidden();
+  await expect(packages).toBeHidden();
   await expect(page.locator(".kind", { hasText: "Races" })).toBeVisible();
-  // The switch hides the whole group, then shows it again.
-  const all = page.getByRole("tabpanel").getByRole("checkbox", { name: "Show all" });
-  await expect(all).toBeChecked();
-  await all.click();
-  await expect(all).not.toBeChecked();
-  await expect(page).toHaveURL(/kinds=/);
-  await expect(page.getByRole("tabpanel")).toContainText(/^0 of \d+ shown/);
-  await all.click();
-  await expect(all).toBeChecked();
+  // The switch shows the whole group, then hides it again, without folding it.
+  const group = page.getByRole("checkbox", { name: "Show all: Activities" });
+  await group.click();
+  await expect(group).toBeChecked();
+  await expect(page).toHaveURL(/kinds=[a-z]/);
+  await group.click();
+  await expect(group).not.toBeChecked();
+  await expect(page.locator(".kind", { hasText: "Races" })).toBeVisible();
+  // Only shows one category.
+  await page.locator(".kind", { hasText: "Races" }).hover();
+  await page.getByRole("button", { name: "Show only Races" }).click();
+  await expect(shown(page)).toHaveText(/^1 of /);
+});
+
+test("the map reopens as it was left, and someone's link doesn't change that", async ({ page }) => {
+  await page.goto("./");
+  await mapReady(page);
+  await openPanel(page);
+  await page.getByRole("button", { name: "Show all", exact: true }).click();
+  await page.getByRole("tab", { name: /^Crime/ }).click();
+  await page.getByText("Day", { exact: true }).click();
+  await expect(page).toHaveURL(/style=day/);
+  await page.reload(); // our own URL: still the same visit
+  await mapReady(page);
+  await openPanel(page);
+  await page.getByRole("tab", { name: /^Activities/ }).click();
+
+  await page.goto("./?kinds=card");
+  await mapReady(page);
+  await openPanel(page);
+  await expect(shown(page)).toHaveText(/^1 of /);
+  await page.getByRole("button", { name: "Hide all", exact: true }).click();
+  await expect(shown(page)).toHaveText(/^0 of /);
+
+  await page.goto("./");
+  await mapReady(page);
+  await expect(page).toHaveURL(/style=day/);
+  await expect(shown(page)).toHaveText(/^(\d+) of \1$/);
+  await expect(page.getByRole("tab", { name: /^Activities/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("links that lean on the default categories still show them", async ({ page }) => {
+  const count = async (url: string) => {
+    await page.goto(url);
+    await mapReady(page);
+    return Number.parseInt((await shown(page).textContent())!);
+  };
+  const defaults = await count("./?view=3/505/480");
+  expect(defaults).toBeGreaterThan(10);
+  expect(await count("./?kinds=default,hotel")).toBe(defaults + 1);
 });
 
 test("Next nearby jumps to the closest unfound location of the same category", async ({ page }) => {

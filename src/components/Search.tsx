@@ -71,7 +71,7 @@ export function Search() {
           detail: [
             it.l10n?.type ?? (it.type || app.data.catBy[it.kind].name),
             it.district,
-            app.found().has(it.id) && t("found"),
+            app.state.found.has(it.id) && t("found"),
           ]
             .filter(Boolean)
             .join(", "),

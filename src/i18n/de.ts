@@ -9,6 +9,8 @@ export const de: Dict = {
   shownOf: "{on} von {total} sichtbar",
   showAll: "Alle zeigen",
   hideAll: "Alle ausblenden",
+  all: "Alle",
+  only: "Nur",
   countOf: "{got} von {total}",
   inView: "Im Bild",
   inViewHint: "Die {limit} nächsten zur Mitte von {total}. Hineinzoomen, um einzugrenzen.",

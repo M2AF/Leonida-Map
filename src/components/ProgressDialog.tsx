@@ -8,7 +8,7 @@ export function ProgressDialog() {
   let dialog!: HTMLDialogElement;
 
   createEffect(
-    () => !!app.progressOffer(),
+    () => !!app.state.progressOffer,
     (open) => {
       if (open && !dialog.open) dialog.showModal();
       if (!open && dialog.open) dialog.close();
@@ -16,18 +16,18 @@ export function ProgressDialog() {
   );
 
   const outdated = () => {
-    const o = app.progressOffer();
+    const o = app.state.progressOffer;
     return o?.ok === false && o.reason === "outdated";
   };
   const offered = () => {
-    const o = app.progressOffer();
+    const o = app.state.progressOffer;
     return o?.ok ? o.found.size : 0;
   };
 
   return (
     <dialog ref={dialog} aria-labelledby="progress-title" onClose={() => app.dismissProgress()}>
       <Show
-        when={app.progressOffer()?.ok}
+        when={app.state.progressOffer?.ok}
         fallback={
           <>
             <h3 id="progress-title">{t("progressUnreadable")}</h3>
@@ -41,7 +41,7 @@ export function ProgressDialog() {
         }
       >
         <h3 id="progress-title">{t("progressLoad")}</h3>
-        <p>{t("progressCounts", { offered: offered(), mine: app.found().size })}</p>
+        <p>{t("progressCounts", { offered: offered(), mine: app.state.found.size })}</p>
         <div class="row">
           <button class="btn primary" type="button" onClick={() => app.takeProgress("replace")}>
             {t("replaceMine")}

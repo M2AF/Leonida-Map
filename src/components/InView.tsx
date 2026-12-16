@@ -14,7 +14,7 @@ export function InView() {
   const app = useApp();
   const list = createMemo(() => {
     app.moves();
-    app.found();
+    void app.state.found; // the map hides found ones itself
     return app.map()?.inView(app.filters(), LIMIT) ?? { total: 0, items: [] as Item[] };
   });
 
@@ -38,7 +38,7 @@ export function InView() {
 
 function InViewRow(props: { item: Item }) {
   const app = useApp();
-  const done = () => app.found().has(props.item.id);
+  const done = () => app.state.found.has(props.item.id);
   return (
     <li>
       <button type="button" onClick={() => app.focus(props.item.id)}>

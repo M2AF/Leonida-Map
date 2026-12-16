@@ -11,6 +11,8 @@ export const pl: Dict = {
   shownOf: "Widoczne: {on} z {total}",
   showAll: "Pokaż wszystko",
   hideAll: "Ukryj wszystko",
+  all: "Wszystko",
+  only: "Tylko",
   countOf: "{got} z {total}",
   inView: "Na ekranie",
   inViewHint: "{limit} najbliższych środka z {total}. Przybliż mapę, aby zawęzić listę.",

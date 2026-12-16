@@ -13,7 +13,7 @@ export function Panel() {
   const app = useApp();
 
   createEffect(
-    () => app.panelOpen(),
+    () => app.state.panel.open,
     (open) => {
       document.body.classList.toggle("closed", !open);
       const t = setTimeout(() => untrack(app.map)?.invalidate(), 260); // after the slide
@@ -38,11 +38,10 @@ export function Panel() {
       <button
         type="button"
         class="side-toggle"
-        aria-label={app.panelOpen() ? "Collapse menu" : "Expand menu"}
-        title={app.panelOpen() ? "Hide menu" : "Show menu"}
-        onClick={() => app.setPanelOpen((v) => !v)}
+        aria-label={t(app.state.panel.open ? "hidePanel" : "filters")}
+        onClick={() => app.setPanelOpen(!app.state.panel.open)}
       >
-        <span aria-hidden="true">{app.panelOpen() ? "‹" : "›"}</span>
+        <span aria-hidden="true">{app.state.panel.open ? "‹" : "›"}</span>
       </button>
     </>
   );

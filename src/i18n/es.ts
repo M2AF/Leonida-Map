@@ -9,6 +9,8 @@ export const es: Dict = {
   shownOf: "{on} de {total} visibles",
   showAll: "Mostrar todo",
   hideAll: "Ocultar todo",
+  all: "Todo",
+  only: "Solo",
   countOf: "{got} de {total}",
   inView: "En pantalla",
   inViewHint: "Los {limit} más cercanos al centro de {total}. Acerca el mapa para afinar.",

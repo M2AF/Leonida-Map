@@ -12,6 +12,8 @@ export const ar: Dict = {
   shownOf: "{on} من {total} ظاهرة",
   showAll: "إظهار الكل",
   hideAll: "إخفاء الكل",
+  all: "الكل",
+  only: "فقط",
   countOf: "{got} من {total}",
   inView: "في العرض",
   inViewHint: "أقرب {limit} إلى المركز من أصل {total}. كبّر الخريطة لتضييق القائمة.",

@@ -10,6 +10,8 @@ export const en = {
   shownOf: "{on} of {total} shown",
   showAll: "Show all",
   hideAll: "Hide all",
+  all: "All",
+  only: "Only",
   countOf: "{got} of {total}",
   inView: "In view",
   inViewHint: "The {limit} nearest the centre of {total}. Zoom in to narrow it down.",

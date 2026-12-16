@@ -19,7 +19,15 @@ export function MoreMenu() {
   const app = useApp();
   return (
     <>
-      <button class="btn primary" type="button" onClick={() => app.setEmbedOpen(true)}>
+      <button
+        class="btn primary"
+        type="button"
+        onClick={() =>
+          app.setState((s) => {
+            s.embedOpen = true;
+          })
+        }
+      >
         {t("embedMap")}
       </button>
       <button class="btn" type="button" onClick={(e) => void copy(`${BASE}?${app.link()}`, e.currentTarget)}>

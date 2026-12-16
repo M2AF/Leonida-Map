@@ -9,6 +9,10 @@ export function EmbedDialog() {
   const [height, setHeight] = createSignal(600);
   const [withView, setWithView] = createSignal(true);
   let dialog!: HTMLDialogElement;
+  const close = () =>
+    app.setState((s) => {
+      s.embedOpen = false;
+    });
 
   const code = createMemo(() => {
     app.moves(); // follow the view while the dialog is open
@@ -19,7 +23,7 @@ export function EmbedDialog() {
   });
 
   createEffect(
-    () => app.embedOpen(),
+    () => app.state.embedOpen,
     (open) => {
       if (open && !dialog.open) dialog.showModal();
       if (!open && dialog.open) dialog.close();
@@ -27,7 +31,7 @@ export function EmbedDialog() {
   );
 
   return (
-    <dialog ref={dialog} onClose={() => app.setEmbedOpen(false)}>
+    <dialog ref={dialog} onClose={close}>
       <h3>{t("embedTitle")}</h3>
       <p>{t("embedText")}</p>
       <div class="row">
@@ -58,7 +62,7 @@ export function EmbedDialog() {
         <button class="btn primary" type="button" onClick={(e) => void copy(code(), e.currentTarget)}>
           {t("copyCode")}
         </button>
-        <button class="btn" type="button" onClick={() => app.setEmbedOpen(false)}>
+        <button class="btn" type="button" onClick={close}>
           {t("close")}
         </button>
       </div>

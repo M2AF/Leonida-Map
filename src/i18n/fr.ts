@@ -9,6 +9,8 @@ export const fr: Dict = {
   shownOf: "{on} sur {total} affichées",
   showAll: "Tout afficher",
   hideAll: "Tout masquer",
+  all: "Tout",
+  only: "Seul",
   countOf: "{got} sur {total}",
   inView: "À l'écran",
   inViewHint: "Les {limit} plus proches du centre sur {total}. Zoomez pour affiner.",

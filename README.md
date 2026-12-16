@@ -56,8 +56,10 @@ on the next visit). Areas you have never zoomed into stay blank offline. It only
 Collectible and activity popups have **Next nearby**: it jumps to the closest one of the same category you
 haven't marked found, within the current district filter.
 
-The side panel files categories under tabs (Collectibles, Activities, Crime, Places, Other). Each tab has a bar
-for how much of its group is found, and a switch that shows or hides the whole group. **Options** holds District
+The side panel files categories under tabs (All, Collectibles, Activities, Crime, Places, Other). Each group has a
+switch that shows or hides all of it, and its tab a bar for how much is found; **Show all** and **Hide all** cover every
+group, and **Only** on a row leaves just that category. A first visit starts with every category off; after that the
+map reopens as you left it (filters, view and panel, kept in the browser). Opening someone's link doesn't change that. **Options** holds District
 names, Hide found and Standard edition; **⋯** holds Embed map, Copy link and the language menu.
 
 "Found" progress is kept in the browser. **Share progress** (in **Options**) copies a link (`?progress=...`, one character per 6 trackable locations, about 300 today) that
