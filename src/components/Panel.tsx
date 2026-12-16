@@ -22,17 +22,28 @@ export function Panel() {
   );
 
   return (
-    <aside id="side" aria-label={t("mapOptions")}>
-      <header>
-        <Brand />
-        <Search />
-      </header>
-      <MapOptions />
-      <div id="scroll">
-        <CategoryList />
-        <InView />
-      </div>
-      <PanelFooter />
-    </aside>
+    <>
+      <aside id="side" aria-label={t("mapOptions")}>
+        <header>
+          <Brand />
+          <Search />
+        </header>
+        <MapOptions />
+        <div id="scroll">
+          <CategoryList />
+          <InView />
+        </div>
+        <PanelFooter />
+      </aside>
+      <button
+        type="button"
+        class="side-toggle"
+        aria-label={app.panelOpen() ? "Collapse menu" : "Expand menu"}
+        title={app.panelOpen() ? "Hide menu" : "Show menu"}
+        onClick={() => app.setPanelOpen((v) => !v)}
+      >
+        <span aria-hidden="true">{app.panelOpen() ? "‹" : "›"}</span>
+      </button>
+    </>
   );
 }

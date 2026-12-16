@@ -1,8 +1,23 @@
-import { createContext, createMemo, createSignal, untrack, useContext } from "solid-js";
+import { createContext, createEffect, createMemo, createSignal, untrack, useContext } from "solid-js";
 import type { Data } from "./data";
 import type { MapController } from "./map";
-import { readUrl, writeUrl, type Filters, type Style } from "./url";
+import { readUrl, writeUrl, type Filters, type Style, type View } from "./url";
 import { decodeProgress, encodeProgress, trackableIds, type Decoded } from "./progress";
+
+const SESSION_KEY = "leonida_session_v1";
+
+type SavedSession = {
+  style?: Style;
+  kinds?: string[];
+  labels?: boolean;
+  hideFound?: boolean;
+  hideUltimate?: boolean;
+  district?: string;
+  panelOpen?: boolean;
+  activeTab?: string;
+  openGroups?: string[];
+  view?: View;
+};
 
 export const BASE = location.origin + location.pathname;
 
@@ -25,21 +40,82 @@ const store = {
 
 /** Everything the UI shares: the URL-backed filters, "found" progress, panel and map handles. */
 export function createAppState(data: Data) {
-  const init = readUrl(location.search, new Set(Object.keys(data.counts)), data.defaultKinds);
+  const validKinds = new Set(Object.keys(data.counts));
+  const hasUrlQuery = location.search.length > 1;
+  const saved = store.get<SavedSession | null>(SESSION_KEY, null);
+  // Clean first-launch default: all categories OFF so the map starts uncluttered.
+  const init = readUrl(location.search, validKinds, []);
   const itemById = new Map(data.items.map((it) => [it.id, it]));
 
-  const [style, setStyle] = createSignal<Style>(init.filters.style);
-  const [kinds, setKinds] = createSignal(init.filters.kinds);
-  const [labels, setLabels] = createSignal(init.filters.labels);
-  const [hideFound, setHideFound] = createSignal(init.filters.hideFound);
-  const [hideUltimate, setHideUltimate] = createSignal(!!init.filters.hideUltimate);
   const known = (d?: string) => (data.districts.some((x) => x.name === d) ? d : undefined);
-  const [district, setDistrict] = createSignal(known(init.filters.district));
+
+  // If opened without explicit URL query params, restore the user's exact last session.
+  const initStyle: Style = !hasUrlQuery && (saved?.style === "day" || saved?.style === "night")
+    ? saved.style
+    : init.filters.style;
+  const initKinds = !hasUrlQuery && Array.isArray(saved?.kinds)
+    ? new Set(saved.kinds.filter((k) => validKinds.has(k)))
+    : init.filters.kinds;
+  const initLabels = !hasUrlQuery && typeof saved?.labels === "boolean" ? saved.labels : init.filters.labels;
+  const initHideFound = !hasUrlQuery && typeof saved?.hideFound === "boolean" ? saved.hideFound : init.filters.hideFound;
+  const initHideUltimate = !hasUrlQuery && typeof saved?.hideUltimate === "boolean" ? saved.hideUltimate : !!init.filters.hideUltimate;
+  const initDistrict = !hasUrlQuery && saved ? known(saved.district) : known(init.filters.district);
+  const initPanelOpen = !init.embed && (typeof saved?.panelOpen === "boolean" ? saved.panelOpen : innerWidth >= 800);
+  const initTab = typeof saved?.activeTab === "string" ? saved.activeTab : "__all__";
+  // Default: all category groups start collapsed so the menu is clean and scannable.
+  const initOpenGroups = Array.isArray(saved?.openGroups) ? new Set(saved.openGroups) : new Set<string>();
+  if (!hasUrlQuery && saved?.view && !init.view) {
+    init.view = saved.view;
+  }
+
+  const [style, setStyle] = createSignal<Style>(initStyle);
+  const [kinds, setKinds] = createSignal(initKinds);
+  const [labels, setLabels] = createSignal(initLabels);
+  const [hideFound, setHideFound] = createSignal(initHideFound);
+  const [hideUltimate, setHideUltimate] = createSignal(initHideUltimate);
+  const [district, setDistrict] = createSignal(initDistrict);
   const [found, setFound] = createSignal(new Set(store.get<string[]>("found", [])));
-  const [panelOpen, setPanelOpen] = createSignal(!init.embed && innerWidth >= 800);
+  const [panelOpen, setPanelOpen] = createSignal(initPanelOpen);
+  const [activeTab, setActiveTab] = createSignal(initTab);
+  const [openGroups, setOpenGroups] = createSignal(initOpenGroups);
   const [embedOpen, setEmbedOpen] = createSignal(false);
   const [map, setMap] = createSignal<MapController>();
   const [moves, setMoves] = createSignal(0); // bumps on every pan and zoom, so view-dependent things follow
+
+  const saveSession = () => {
+    if (init.embed) return;
+    const currentView = untrack(map)?.view() ?? init.view;
+    const payload: SavedSession = {
+      style: style(),
+      kinds: [...kinds()],
+      labels: labels(),
+      hideFound: hideFound(),
+      hideUltimate: hideUltimate(),
+      district: district(),
+      panelOpen: panelOpen(),
+      activeTab: activeTab(),
+      openGroups: [...openGroups()],
+      view: currentView,
+    };
+    store.set(SESSION_KEY, payload);
+  };
+
+  // Automatically persist every filter, menu, and view change so the app reopens in the exact same state.
+  createEffect(
+    () => ({
+      style: style(),
+      kinds: [...kinds()],
+      labels: labels(),
+      hideFound: hideFound(),
+      hideUltimate: hideUltimate(),
+      district: district(),
+      panelOpen: panelOpen(),
+      activeTab: activeTab(),
+      openGroups: [...openGroups()],
+      moves: moves(),
+    }),
+    () => saveSession(),
+  );
   // Progress links: the trackable ids in the order the link's bits follow, and any link we were opened with.
   const progressIds = trackableIds(data.items, (kind) => !!data.catBy[kind]?.pinnable);
   const [progressOffer, setProgressOffer] = createSignal<Decoded | undefined>(
@@ -107,6 +183,16 @@ export function createAppState(data: Data) {
     foundByKind,
     panelOpen,
     setPanelOpen,
+    activeTab,
+    setActiveTab,
+    openGroups,
+    setGroupOpen: (group: string, open: boolean) =>
+      setOpenGroups((prev) => {
+        const next = new Set(prev);
+        if (open) next.add(group);
+        else next.delete(group);
+        return next;
+      }),
     embedOpen,
     setEmbedOpen,
     map,
@@ -135,6 +221,8 @@ export function createAppState(data: Data) {
       return on;
     },
     showKind: (key: string, on: boolean) => editKinds((next) => (on ? next.add(key) : next.delete(key))),
+    showAllKinds: () => setKinds(new Set(data.shownKinds.map((k) => k.key))),
+    hideAllKinds: () => setKinds(new Set<string>()),
     showGroup: (group: string, on: boolean) =>
       editKinds((next) => {
         for (const k of data.shownKinds) {
