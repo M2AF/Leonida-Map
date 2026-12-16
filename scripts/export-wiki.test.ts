@@ -1,6 +1,7 @@
 import type { Outline } from "../src/geo.ts";
 import { describe, expect, it } from "vitest";
 import {
+  ARTICLES,
   buildCompletionMap,
   buildSection,
   buildWikiMaps,
@@ -139,6 +140,21 @@ describe("article blocks", () => {
     expect(section).toContain("|x:-64, y:64, title:Fleeca, description:Vice City");
     expect(section).not.toContain("==Locations==");
     expect(section.endsWith(SECTION_END)).toBe(true);
+  });
+
+  it("leaves out locations whose description doesn't match, such as ordinary vehicle spawns", () => {
+    const at = { kind: "vehicle", type: "Standout vehicle", x: 510, y: 510 };
+    const article = ARTICLES.find((a) => a.title === "Standout Vehicles")!;
+    const section = buildSection(
+      article,
+      [
+        { id: "v1", name: "Grady's Slamvan", description: "Set: Retro; Aging Slamvan.", ...at },
+        { id: "v2", name: "Buzzard", description: "On the roof.", ...at },
+      ],
+      [square],
+    );
+    expect(section).toContain("title:Grady's Slamvan");
+    expect(section).not.toContain("Buzzard");
   });
 
   it("replaces only the block, and leaves a page without markers alone", () => {
