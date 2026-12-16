@@ -377,9 +377,9 @@ export async function createMap(o: MapOptions) {
       base: {
         type: "raster",
         tiles: [tileUrl(filters.style)],
-        tileSize: 512,
-        minzoom: 3, // folder level -2 (coords.ts)
-        maxzoom: 10, // folder level 5; MapLibre stretches it past that
+        tileSize: 256,
+        minzoom: 3, // MapGenie z=8 (1x1 tile)
+        maxzoom: 10, // MapGenie z=15 (128x128 tiles = 32,768x32,768px); MapLibre overzooms smoothly past that
         bounds: [...lngLat(TILES.minX, TILES.maxY), ...lngLat(TILES.maxX, TILES.minY)],
         attribution,
       },
@@ -396,6 +396,11 @@ export async function createMap(o: MapOptions) {
       },
     },
     layers: [
+      {
+        id: "ocean",
+        type: "background",
+        paint: { "background-color": filters.style === "day" ? "#2f90b0" : "#272963" },
+      },
       { id: "base", type: "raster", source: "base" },
       {
         id: "district-fill",
@@ -848,7 +853,10 @@ export async function createMap(o: MapOptions) {
     kindIcon,
     itemIcon,
     setFilters(f: Filters) {
-      if (f.style !== filters.style) map.getSource<RasterTileSource>("base")!.setTiles([tileUrl(f.style)]);
+      if (f.style !== filters.style) {
+        map.getSource<RasterTileSource>("base")!.setTiles([tileUrl(f.style)]);
+        map.setPaintProperty("ocean", "background-color", f.style === "day" ? "#2f90b0" : "#272963");
+      }
       filters = f;
       render();
     },

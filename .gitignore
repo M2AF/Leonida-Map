@@ -41,3 +41,9 @@ offline/
 
 # Translation batches in progress (scripts/l10n.ts)
 l10n-work/
+
+# Local offline desktop build artifacts and downloaded MapGenie tiles
+release/
+public/tiles-mg/
+package-lock.json
+user-data/

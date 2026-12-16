@@ -10,9 +10,12 @@ import { dir, lang, t } from "./i18n";
 document.documentElement.lang = lang;
 document.documentElement.dir = dir;
 
-// Caches the map as it is used, so it keeps working with no signal (public/sw.js). Not in dev, where
-// a cached page would hide your edits.
-if (import.meta.env.PROD && "serviceWorker" in navigator) void navigator.serviceWorker.register("./sw.js");
+// Unregister any stale service worker so local offline builds always reflect the latest code immediately.
+if ("serviceWorker" in navigator) {
+  void navigator.serviceWorker.getRegistrations().then((regs) => {
+    for (const r of regs) void r.unregister();
+  });
+}
 
 const root = document.getElementById("app")!;
 try {

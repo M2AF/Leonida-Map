@@ -57,7 +57,7 @@ input {
   top: 12px;
   inset-inline-start: 12px;
   bottom: 12px;
-  width: 336px;
+  width: 390px;
   max-width: calc(100vw - 24px);
   display: flex;
   flex-direction: column;
@@ -1006,10 +1006,80 @@ dialog .row input[type="checkbox"] {
   gap: 6px;
 }
 
+/* MapGenie-style Show All / Hide All quick bar pinned above the category tabs. */
+.quick-actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -10px;
+  padding: 8px 14px 6px;
+  background: var(--gulf);
+}
+.qa-btn {
+  flex: 1;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(245, 239, 230, 0.05);
+  color: var(--bone);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.qa-btn:hover:not(:disabled) {
+  background: rgba(63, 224, 208, 0.12);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.qa-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.qa-count {
+  color: var(--haze);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.group-count {
+  color: var(--haze);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.only-btn {
+  opacity: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--deep);
+  color: var(--teal);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.12s, border-color 0.12s;
+}
+.kind:hover .only-btn,
+.only-btn:focus-visible {
+  opacity: 1;
+}
+.only-btn:hover {
+  border-color: var(--teal);
+  background: rgba(63, 224, 208, 0.14);
+}
+
 /* Category groups as tabs. The bar under each name is how much of the group is found. */
 .tabs {
   position: sticky;
-  top: 0;
+  top: 40px;
   z-index: 1;
   display: flex;
   gap: 2px;
@@ -1122,4 +1192,108 @@ dialog .row input[type="checkbox"] {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+/* Middle-right collapse / expand handle attached to the floating sidebar. */
+.side-toggle {
+  position: fixed;
+  z-index: 1001;
+  top: 50%;
+  inset-inline-start: 402px;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-inline-start: 0;
+  border-radius: 0 12px 12px 0;
+  background: var(--gulf-glass);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  color: var(--bone);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 6px 8px 24px rgba(0, 0, 0, 0.35);
+  transition:
+    inset-inline-start 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.side-toggle:hover {
+  background: var(--gulf);
+  color: var(--teal);
+  border-color: var(--teal);
+}
+body.closed .side-toggle {
+  inset-inline-start: 0;
+}
+@media (max-width: 520px) {
+  .side-toggle {
+    display: none;
+  }
+}
+
+/* Borderless desktop app: invisible top drag strip + draggable brand header + subtle floating window buttons. */
+.window-drag-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 112px;
+  height: 44px;
+  z-index: 900;
+  -webkit-app-region: drag;
+}
+body.desktop #side > header {
+  -webkit-app-region: drag;
+}
+body.desktop #side > header button,
+body.desktop #side > header input,
+body.desktop #side > header a,
+body.desktop #side > header .search,
+body.desktop #side > header #results {
+  -webkit-app-region: no-drag;
+}
+.window-controls {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 950;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 29, 48, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(245, 239, 230, 0.1);
+  opacity: 0.45;
+  transition: opacity 0.15s;
+  -webkit-app-region: no-drag;
+}
+.window-controls:hover {
+  opacity: 1;
+}
+.wc-btn {
+  width: 28px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bone);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.wc-btn:hover {
+  background: rgba(245, 239, 230, 0.14);
+}
+.wc-close:hover {
+  background: #d9415e;
+  color: #fff;
 }

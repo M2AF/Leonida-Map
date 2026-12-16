@@ -3,8 +3,11 @@
 // on both axes. OFFSET is a multiple of 1024 so the coarser tile levels (-1, -2) still line up.
 export const WORLD = 8192;
 export const OFFSET = 3072;
-/** The map units the base map tiles cover; the rest of the 1024-unit square is never drawn. */
-export const TILES = { minX: 160, minY: 160, maxX: 832, maxY: 800 };
+/** Sub-pixel alignment from open-gta6-map 1024-unit space to MapGenie's native 1024-unit tile square. */
+export const MG_DX = 118.56;
+export const MG_DY = 25.06;
+/** The map units the downloaded MapGenie tiles cover; the ocean background fills the rest seamlessly. */
+export const TILES = { minX: 120, minY: 115, maxX: 665, maxY: 855 };
 
 /** Leaflet zoom L (1024 units in 1024 * 2^L px) to MapLibre zoom z (WORLD units in 512 * 2^z px). */
 export const ZOOM_SHIFT = Math.log2(WORLD / 512);
@@ -14,8 +17,8 @@ export const toLeafletZoom = (mapZoom: number) => mapZoom - ZOOM_SHIFT;
 export type LngLat = { lng: number; lat: number };
 
 export function unitsToLngLat(x: number, y: number): LngLat {
-  const mx = (x + OFFSET) / WORLD,
-    my = (y + OFFSET) / WORLD;
+  const mx = (x + MG_DX + OFFSET) / WORLD,
+    my = (y + MG_DY + OFFSET) / WORLD;
   return { lng: mx * 360 - 180, lat: (Math.atan(Math.sinh(Math.PI * (1 - 2 * my))) * 180) / Math.PI };
 }
 
@@ -23,17 +26,18 @@ export function lngLatToUnits({ lng, lat }: LngLat): { x: number; y: number } {
   const mx = (lng + 180) / 360;
   const s = Math.sin((lat * Math.PI) / 180);
   const my = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
-  return { x: mx * WORLD - OFFSET, y: my * WORLD - OFFSET };
+  return { x: mx * WORLD - OFFSET - MG_DX, y: my * WORLD - OFFSET - MG_DY };
 }
 
 /**
- * The file for a MapLibre tile request, with tileSize 512: level t = z covers WORLD in 2^t tiles, which is
- * folder level f = t - 5 (256 / 2^f units a tile). Levels below 0 live in tiles-low/ (scripts/build-low-tiles.ts).
+ * Maps MapLibre Web Mercator tile (z, x, y) with tileSize 256 to MapGenie's native Day/Night JPG tiles
+ * (MapGenie z = z + 5, where z=3..10 maps to MapGenie z=8..15).
  */
 export function tilePath(style: string, z: number, x: number, y: number): string {
-  const f = z - 5,
-    shift = (OFFSET / 1024) * 4 * 2 ** f;
-  const tx = x - shift,
-    ty = y - shift;
-  return `${f < 0 ? "tiles-low" : "tiles"}/${style}/${f}/${f},${ty},${tx}.webp`;
+  const mgZ = z + 5;
+  const n = 2 ** (z - 3);
+  const localX = x - 3 * n;
+  const localY = y - 3 * n;
+  const mgBase = 127 * n;
+  return `tiles-mg/${style}/${mgZ}/${mgBase + localY}/${mgBase + localX}.jpg`;
 }

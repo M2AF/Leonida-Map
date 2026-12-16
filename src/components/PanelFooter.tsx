@@ -1,17 +1,12 @@
 import { copy } from "../copy";
 import { LICENSE_URL } from "../repo";
 import { BASE, useApp } from "../state";
-import { Sponsor } from "./Sponsor";
 import { For } from "solid-js";
 import { lang, LANGS, setLang, t, type Lang } from "../i18n";
 
-/** The panel's foot: only the sponsor link stays in sight; the rest lives in the ⋯ menu. */
+/** Offline desktop build: omit external sponsor banner from sidebar footer. */
 export function PanelFooter() {
-  return (
-    <footer>
-      <Sponsor />
-    </footer>
-  );
+  return null;
 }
 
 /** The ⋯ menu's contents: sharing, language and the links that used to fill the footer. */

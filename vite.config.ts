@@ -62,6 +62,6 @@ export default defineConfig({
   base: "./",
   define: { __REPO_URL__: JSON.stringify(REPO_URL) },
   plugins: [solid(), assetIndex(), siteUrl()],
-  build: { target: "es2022" },
+  build: { target: "es2022", copyPublicDir: false },
   test: { include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] },
 });

@@ -1,48 +1,94 @@
-import { createEffect, createSignal, For } from "solid-js";
+import { createEffect, For } from "solid-js";
 import type { Kind } from "../data";
 import { useApp } from "../state";
 import { t } from "../i18n";
 
+const ALL_TAB = "__all__";
 const slug = (group: string) => group.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 /**
- * The legend as tabs, one per category group. Each tab carries a bar for how much of its group is found;
- * each panel opens with a switch that shows or hides the whole group. Every panel stays in the page
- * (hidden when not picked), so the rows are always there to find.
+ * MapGenie-style category filter: global Show All / Hide All controls, an "All" collapsible overview tab
+ * plus per-group tabs, and a hover "Only" button on every category row.
  */
 export function CategoryList() {
   const app = useApp();
-  const [tab, setTab] = createSignal(app.data.groups[0]);
+  const tab = app.activeTab;
+  const setTab = app.setActiveTab;
   const tabs: HTMLButtonElement[] = [];
+
+  const totalKinds = () => app.data.shownKinds.length;
+  const activeKinds = () => app.data.shownKinds.filter((k) => app.kinds().has(k.key)).length;
+  const tabKeys = () => [ALL_TAB, ...app.data.groups];
 
   // Arrow keys, Home and End move between tabs and pick the one they land on (the ARIA tabs pattern).
   const onKeyDown = (e: KeyboardEvent) => {
-    const groups = app.data.groups;
-    const i = groups.indexOf(tab());
+    const keys = tabKeys();
+    const i = keys.indexOf(tab());
     const rtl = document.dir === "rtl";
     const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
     const next =
       e.key === "Home"
         ? 0
         : e.key === "End"
-          ? groups.length - 1
+          ? keys.length - 1
           : step
-            ? (i + step + groups.length) % groups.length
+            ? (i + step + keys.length) % keys.length
             : -1;
     if (next < 0) return;
     e.preventDefault();
-    setTab(groups[next]);
-    tabs[next].focus();
+    setTab(keys[next]);
+    tabs[next]?.focus();
   };
 
   return (
     <>
+      <div class="quick-actions">
+        <button
+          type="button"
+          class="qa-btn"
+          disabled={activeKinds() === totalKinds()}
+          onClick={() => app.showAllKinds()}
+        >
+          Show All
+        </button>
+        <button
+          type="button"
+          class="qa-btn"
+          disabled={activeKinds() === 0}
+          onClick={() => app.hideAllKinds()}
+        >
+          Hide All
+        </button>
+        <span class="qa-count" title="Visible categories">
+          {activeKinds()} / {totalKinds()}
+        </span>
+      </div>
       <div class="tabs" role="tablist" aria-label={t("groupCategories")} onKeyDown={onKeyDown}>
+        <button
+          type="button"
+          role="tab"
+          ref={(el) => (tabs[0] = el)}
+          id="tab-all"
+          aria-selected={tab() === ALL_TAB ? "true" : "false"}
+          aria-controls="group-all"
+          tabindex={tab() === ALL_TAB ? 0 : -1}
+          onClick={() => setTab(ALL_TAB)}
+        >
+          All
+        </button>
         <For each={app.data.groups}>
           {(group, i) => (
-            <GroupTab group={group} selected={tab() === group} ref={(el) => (tabs[i()] = el)} onClick={setTab} />
+            <GroupTab
+              group={group}
+              selected={tab() === group}
+              ref={(el) => (tabs[i() + 1] = el)}
+              onClick={setTab}
+            />
           )}
         </For>
+      </div>
+      <div id="group-all" role="tabpanel" aria-labelledby="tab-all" hidden={tab() !== ALL_TAB}>
+        <For each={app.data.groups}>{(group) => <CollapsibleGroup group={group} />}</For>
       </div>
       <For each={app.data.groups}>{(group) => <GroupPanel group={group} hidden={tab() !== group} />}</For>
     </>
@@ -127,6 +173,42 @@ function GroupPanel(props: { group: string; hidden: boolean }) {
   );
 }
 
+function CollapsibleGroup(props: { group: string }) {
+  const app = useApp();
+  const kinds = () => app.data.shownKinds.filter((k) => k.group === props.group);
+  const on = () => kinds().filter((k) => app.kinds().has(k.key)).length;
+  let all!: HTMLInputElement;
+  createEffect(
+    () => on() > 0 && on() < kinds().length,
+    (some) => {
+      all.indeterminate = some;
+    },
+  );
+  return (
+    <details
+      class="group"
+      open={app.openGroups().has(props.group)}
+      onToggle={(e) => app.setGroupOpen(props.group, e.currentTarget.open)}
+    >
+      <summary class="group-head">
+        <span class="chev" aria-hidden="true">▾</span>
+        <h2>{app.data.groupName(props.group)}</h2>
+        <span class="group-count">{on()} / {kinds().length}</span>
+        <input
+          ref={all}
+          class="switch"
+          type="checkbox"
+          aria-label={`Toggle ${app.data.groupName(props.group)}`}
+          checked={on() === kinds().length}
+          onClick={(e) => e.stopPropagation()}
+          onChange={() => app.showGroup(props.group, on() < kinds().length)}
+        />
+      </summary>
+      <For each={kinds()}>{(kind) => <CategoryRow kind={kind} />}</For>
+    </details>
+  );
+}
+
 function CategoryRow(props: { kind: Kind }) {
   const app = useApp();
   const total = () => app.data.counts[props.kind.key];
@@ -142,6 +224,18 @@ function CategoryRow(props: { kind: Kind }) {
       />
       <img src={app.map()?.kindIcon(props.kind.key)} alt="" />
       <span class="name">{props.kind.name}</span>
+      <button
+        type="button"
+        class="only-btn"
+        title={`Show only ${props.kind.name}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          app.showOnly(props.kind.key);
+        }}
+      >
+        Only
+      </button>
       <span class="count">
         {props.kind.pinnable ? t("countOf", { got: app.foundByKind()[props.kind.key] ?? 0, total: total() }) : total()}
       </span>
